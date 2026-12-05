@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Core\Support\Env;
+
+/*
+ * All configuration in one array, read from .env. Nothing secret lives in this file.
+ */
+return [
+    'app' => [
+        'name' => Env::get('APP_NAME', 'Nuzul'),
+        'env' => Env::get('APP_ENV', 'production'),
+        'debug' => (bool) Env::get('APP_DEBUG', false),
+        'url' => rtrim((string) Env::get('APP_URL', 'http://localhost/hotel-booking'), '/'),
+        'timezone' => Env::get('APP_TIMEZONE', 'Asia/Riyadh'),
+        'middleware' => [
+            App\Modules\Identity\Http\Middleware\LoadCurrentUser::class,
+        ],
+    ],
+
+    'database' => [
+        'host' => (string) Env::get('DB_HOST', '127.0.0.1'),
+        'port' => (int) Env::get('DB_PORT', 3306),
+        'database' => (string) Env::get('DB_DATABASE', 'hotel_booking'),
+        'username' => (string) Env::get('DB_USERNAME', 'root'),
+        'password' => (string) Env::get('DB_PASSWORD', ''),
+        'read_host' => Env::get('DB_READ_HOST') ?: null,
+    ],
+
+    'session' => [
+        'driver' => Env::get('SESSION_DRIVER', 'file'),
+        'lifetime' => (int) Env::get('SESSION_LIFETIME', 120),
+        'cookie' => 'nuzul_session',
+        'path' => dirname(__DIR__) . '/storage/sessions',
+    ],
+
+    'cache' => [
+        'driver' => Env::get('CACHE_DRIVER', 'file'),
+    ],
+
+    'queue' => [
+        'driver' => Env::get('QUEUE_DRIVER', 'sync'),
+    ],
+
+    'mail' => [
+        'driver' => Env::get('MAIL_DRIVER', 'log'),
+        'from' => Env::get('MAIL_FROM', 'no-reply@nuzul.test'),
+    ],
+
+    'booking' => [
+        'hold_minutes' => (int) Env::get('BOOKING_HOLD_MINUTES', 15),
+        'max_nights' => 30,
+        'max_advance_days' => 365,
+    ],
+
+    'payment' => [
+        'sandbox_enabled' => (bool) Env::get('PAYMENT_SANDBOX_ENABLED', false) && Env::get('APP_ENV') !== 'production',
+        'paypal' => [
+            'client_id' => (string) Env::get('PAYPAL_CLIENT_ID', ''),
+            'client_secret' => (string) Env::get('PAYPAL_CLIENT_SECRET', ''),
+            'mode' => (string) Env::get('PAYPAL_MODE', 'sandbox'),
+        ],
+    ],
+
+    'modules' => [
+        App\Modules\Identity\IdentityModule::class,
+        App\Modules\Hotel\HotelModule::class,
+        App\Modules\Booking\BookingModule::class,
+        App\Modules\Payment\PaymentModule::class,
+        App\Modules\Notification\NotificationModule::class,
+        App\Modules\Audit\AuditModule::class,
+        App\Modules\Admin\AdminModule::class,
+        App\Modules\System\SystemModule::class,
+    ],
+];

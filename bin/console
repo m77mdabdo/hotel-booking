@@ -1,0 +1,70 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use App\Core\Database\Migrator;
+use App\Core\Http\Router;
+use App\Core\Queue\DatabaseQueue;
+
+/** @var App\Core\Application $app */
+$app = require dirname(__DIR__) . '/bootstrap/app.php';
+$container = $app->container();
+
+$commands = [
+    'migrate' => static function () use ($container): int {
+        $applied = $container->get(Migrator::class)->migrate();
+        echo $applied === [] ? "Nothing to migrate.\n" : implode("\n", array_map(static fn ($m) => "Migrated: {$m}", $applied)) . "\n";
+
+        return 0;
+    },
+    'migrate:fresh' => static function () use ($container, $app): int {
+        if ($app->config()->get('app.env') === 'production') {
+            fwrite(STDERR, "Refusing to drop tables in production.\n");
+
+            return 1;
+        }
+        $migrator = $container->get(Migrator::class);
+        $migrator->dropAll();
+        $applied = $migrator->migrate();
+        echo 'Dropped all tables and ran ' . count($applied) . " migrations.\n";
+
+        return 0;
+    },
+    'queue:work' => static function (array $args) use ($container): int {
+        $queue = $args[0] ?? 'default';
+        $once = in_array('--once', $args, true);
+        $worker = $container->get(DatabaseQueue::class);
+        echo "Processing queue [{$queue}]" . ($once ? ' once' : '') . "...\n";
+        do {
+            $handled = $worker->work($queue);
+            if ($handled > 0) {
+                echo date('H:i:s') . " handled {$handled} job(s)\n";
+            }
+            if (!$once && $handled === 0) {
+                sleep(2);
+            }
+        } while (!$once);
+
+        return 0;
+    },
+    'routes' => static function () use ($container): int {
+        foreach ($container->get(Router::class)->routes() as $route) {
+            printf("%-10s %s\n", implode('|', $route->methods), $route->path);
+        }
+
+        return 0;
+    },
+] + $app->commands();
+
+$name = $argv[1] ?? 'list';
+if ($name === 'list' || !isset($commands[$name])) {
+    echo "Usage: php bin/console <command> [args]\n\nAvailable commands:\n";
+    foreach (array_keys($commands) as $command) {
+        echo "  {$command}\n";
+    }
+
+    exit($name === 'list' ? 0 : 1);
+}
+
+exit($commands[$name](array_slice($argv, 2)));
