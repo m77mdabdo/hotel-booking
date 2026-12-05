@@ -1,0 +1,29 @@
+# Changelog
+
+## [2.0.0] — 2026-12
+
+Complete rebuild of the 2025 prototype as a multi-hotel platform. See `docs/02-roadmap.md` for the plan of each phase.
+
+### Added
+- Framework-free core: DI container, router with middleware, PDO layer with nested transactions and read replica support, SQL migrations, CLI.
+- Identity: registration, login with rate limiting and session regeneration, account page, platform admin role.
+- Hotel catalog: hotels, room types, physical rooms, amenities, city/date/guest search with keyset pagination and versioned cache.
+- Booking engine: room-night inventory lock (no double booking), idempotent reservations, online payment holds with expiry, guest cancellation window, front-desk lifecycle, no-show job.
+- Payments: gateway interface, local sandbox gateway, PayPal Checkout with server-side capture and automatic refunds.
+- Hotel back office: overview, front desk, bookings, room types, rooms, team roles, activity log.
+- Platform admin: approve/suspend hotels, activate/deactivate users, 30-day figures.
+- Queued booking emails with retries and backoff; audit trail.
+- Local web installer (`/install`) for XAMPP machines without a PHP command line.
+- Test suite (unit, integration, HTTP feature tests), parallel booking race test, query plan test, CI on PHP 8.2/8.3 + MySQL 8.
+- System design, roadmap, ADRs and performance evidence in `docs/`.
+
+### Fixed (from v1)
+- Home page and room page crashed with HTTP 500.
+- The same room could be booked twice for the same night.
+- Missing CSRF protection, session fixation, unescaped output, hard-coded URLs, missing database schema.
+
+### Moved
+- The original v1 code to `legacy/` (not served).
+
+## [1.0.0] — 2025-04
+- First procedural prototype: hotel/room listing, registration, login and a basic booking form.

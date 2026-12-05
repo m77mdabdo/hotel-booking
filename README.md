@@ -1,91 +1,144 @@
-# 🏨 Hotel Booking System - PHP Native & MySQL
+# Nuzul — Multi-Hotel Booking Platform (native PHP)
 
-A complete hotel booking system built using **PHP (Native)** and **MySQL**, with both frontend for users and backend for administrators.  
-The system supports room listings, bookings, and PayPal integration for payments.
+A hotel booking platform for many hotels at once: guests search and book rooms, each hotel runs its own back office, and a platform team approves hotels.
+Built in **native PHP (8.1+) with no framework** as a **modular monolith** with clean module boundaries, a tested booking engine that cannot double-book, and a design that scales from one XAMPP machine to a load-balanced cluster.
 
----
+![Hotel page](docs/screenshots/hotel.png)
 
-## 🚀 Features
+## Highlights
 
-- User authentication (login/register)
-- Admin dashboard with full CRUD
-- Manage hotels and rooms
-- Make room bookings
-- Payment integration via PayPal (Sandbox)
-- Session handling and data validation
-- Responsive frontend pages
-
----
-
-## 📁 Project Structure
-
-hotel-booking/
-│
-├── index.php # Homepage (lists hotels or rooms)
-├── room-single.php # Room detail page
-├── bookingRoom.php # Booking form handler
-│
-├── admin/ # Admin Panel
-│ ├── login.php
-│ ├── dashboard.php
-│ ├── hotels/ # Manage hotels
-│ ├── rooms/ # Manage rooms
-│ ├── bookings/ # Manage bookings
-│ └── includes/ # Shared admin files (header, auth check, etc.)
-│
-├── assets/ # CSS, JS, images
-│
-└── database/
-└── config.php # DB connection
-
-## 🧰 Requirements
-
-- PHP 7.4 or higher
-- MySQL 5.7 or higher
-- Web server (Apache recommended)
-- Composer (optional if using libraries)
-
----
-
-## 🛠️ Installation
-
-1. Clone or download the project to your web server directory (e.g., `htdocs` if using XAMPP).
-2. Create a new MySQL database (e.g., `hotel_booking`).
-3. Import the SQL file located in `/database/hotel_booking.sql` into your database.
-4. Update the DB credentials in `database/config.php`.
-5. Open your browser and visit:  
-   `http://localhost/hotel-booking/`
-
----
-
-## 💳 PayPal Integration
-
-- Payments are integrated using **PayPal Sandbox**.
-- You need a **PayPal Developer Account** to create test business & buyer accounts.
-- Insert your **Client ID** in the payment section (e.g., `pay.php` or wherever implemented).
-
-> Note: This is a simplified implementation. For production, always ensure secure handling of payment responses.
-
----
+- **No double booking, proven** — every room-night is a row with a primary key; 12 parallel processes racing for the last room → exactly one wins ([ADR-002](docs/adr/002-room-nights-inventory-lock.md), [evidence](docs/03-performance.md)).
+- **Multi-tenant back office** — owners, managers and receptionists per hotel with a role matrix; a manager of hotel A gets `404` on hotel B.
+- **Payments behind one interface** — pay at hotel, a local sandbox gateway, and PayPal Checkout (Orders v2) with server-side capture, idempotent return URL and automatic refunds.
+- **Built for scale** — stateless app (DB sessions), cache-aside with versioned invalidation, keyset pagination, no N+1, indexes checked by `EXPLAIN` in the test suite. 1.6M booked nights: availability p95 **3.5 ms**.
+- **Security by default** — CSRF on every write, strict CSP, escaped output, prepared statements only, rate-limited login, session fixation protection, open-redirect safe.
+- **Zero runtime dependencies** — copy the folder into `htdocs` and it runs.
 
 
+## Screenshots
 
-## 📌 Admin Modules
+| Guest | Back office |
+|---|---|
+| ![Home](docs/screenshots/home.png) | ![Hotel overview](docs/screenshots/hotel-overview.png) |
+| ![Search results](docs/screenshots/search.png) | ![Front desk](docs/screenshots/front-desk.png) |
+| ![Checkout](docs/screenshots/checkout.png) | ![Bookings](docs/screenshots/hotel-bookings.png) |
+| ![Sandbox payment](docs/screenshots/sandbox-payment.png) | ![Activity log](docs/screenshots/activity.png) |
+| ![Booking confirmation](docs/screenshots/booking.png) | ![Platform admin](docs/screenshots/admin.png) |
 
-- **Hotels**: Create, edit, delete hotel entries.
-- **Rooms**: Assign rooms to hotels, update availability & prices.
-- **Bookings**: View user bookings and statuses.
-- **Authentication**: Secure login for admins.
+<p align="center"><img src="docs/screenshots/mobile-home.png" alt="Mobile home" width="300"></p>
 
+## Documentation
 
+| Document | Content |
+|---|---|
+| [System design](docs/01-system-design.md) | Requirements, capacity estimate, architecture, modules, ERD, booking sequence & state machine, tenancy, scaling plan, security |
+| [Roadmap & work plan](docs/02-roadmap.md) | Phases with goal, files, requirements, acceptance criteria, tests and dependencies |
+| [Performance evidence](docs/03-performance.md) | Query plans, benchmark on 1.6M rows, concurrency proof |
+| [ADRs](docs/adr) | Modular monolith, inventory lock, money in minor units |
 
-## 📬 Contact
+## Architecture in one picture
 
-For suggestions, issues, or contributions:  
-📧 mohamedabodo2002815@gmail.com
+```mermaid
+flowchart LR
+    subgraph Core[src/Core]
+      K[Kernel + middleware] --> R[Router] --> DI[Container]
+      DB[(PDO + migrations)]
+    end
+    subgraph Modules[src/Modules]
+      ID[Identity] --- HT[Hotel] --- BK[Booking] --- PY[Payment]
+      NT[Notification] --- AU[Audit] --- AD[Admin]
+    end
+    BK -- contracts --> HT
+    PY -- contracts --> BK
+    BK -- events --> NT & AU
+```
 
----
+Each module has `Domain/ Application/ Infrastructure/ Http/ Contracts/`; modules talk only through `Contracts/` interfaces and events.
 
-## 📝 License
+## Quick start (XAMPP)
 
-This project is for educational/demo purposes. Feel free to use and modify it as needed.
+1. Put the project in `htdocs/hotel-booking` (macOS: `/Applications/XAMPP/xamppfiles/htdocs/hotel-booking`).
+2. Copy `.env.example` to `.env` and check `APP_URL` and the `DB_*` values.
+3. Start **Apache** and **MySQL** from the XAMPP manager.
+4. Open <http://localhost/hotel-booking/install> and press **Install** — it creates the database, runs every migration and (optionally) loads demo data.
+   The installer only answers on `localhost` with `APP_ENV=local` and locks itself as soon as the first user exists.
+
+   Prefer the command line? Same result:
+
+   ```bash
+   php bin/console migrate
+   php bin/console db:seed        # optional demo data
+   ```
+
+5. Open <http://localhost/hotel-booking>. Apache's `mod_rewrite` (enabled in XAMPP) routes everything to `public/`.
+
+Demo accounts after seeding (password `Password123`, local only):
+
+| Email | Role |
+|---|---|
+| `guest@nuzul.test` | Guest with bookings |
+| `owner@nuzul.test` | Owner of 7 hotels |
+| `manager@nuzul.test` | Manager of *Najd Courtyard Hotel* |
+| `reception@nuzul.test` | Receptionist of *Najd Courtyard Hotel* |
+| `admin@nuzul.test` | Platform admin (one hotel awaits approval) |
+
+### Background jobs
+
+| Command | Schedule | Purpose |
+|---|---|---|
+| `php bin/console queue:work mail` | always running (Supervisor/systemd) | sends booking emails |
+| `php bin/console bookings:expire-holds` | every minute | releases unpaid online holds |
+| `php bin/console bookings:mark-no-shows` | daily 03:00 | marks missed arrivals |
+
+In development emails are written to `storage/logs/mail.log`.
+
+## Tests
+
+```bash
+composer install                 # PHPUnit only
+mysql -e "CREATE DATABASE hotel_booking_test"
+vendor/bin/phpunit               # 102 tests: Unit + Integration + Feature
+```
+
+| Suite | What it covers |
+|---|---|
+| Unit | Container, router, validator, money, CSRF, rate limiter, booking status machine, role matrix, PayPal client (fake HTTP) |
+| Integration | Booking engine rules, **parallel booking race**, query plans, queue retries/backoff, payments + refunds, search & cache invalidation |
+| Feature | Full HTTP flows: auth, CSRF/headers/XSS/SQLi, tenant isolation, guest booking + sandbox payment, back office, local installer |
+
+CI runs the whole suite on PHP 8.1, 8.2 and 8.3 against MySQL 8 (`.github/workflows/ci.yml`).
+
+## Project structure
+
+```
+bin/console            CLI: migrate, db:seed, queue:work, bookings:*, db:bench, routes
+bootstrap/             autoloader + application bootstrap
+config/app.php         all configuration (reads .env)
+database/migrations/   ordered SQL migrations
+docs/                  design, roadmap, ADRs, performance
+public/                web root (front controller, assets, uploads)
+resources/views/       PHP templates
+src/Core/              framework-free core (HTTP, DI, DB, session, security, cache, queue, views)
+src/Modules/           Identity · Hotel · Booking · Payment · Notification · Audit · Admin · System
+tests/                 Unit · Integration · Feature
+legacy/                the original 2025 version, kept for reference (not served)
+```
+
+## Configuration highlights (`.env`)
+
+| Key | Values | Use |
+|---|---|---|
+| `SESSION_DRIVER` | `file` / `database` | `database` when running several app servers |
+| `CACHE_DRIVER` | `file` / `array` | catalog cache and rate limits |
+| `QUEUE_DRIVER` | `sync` / `database` | `database` + worker in production |
+| `DB_READ_HOST` | host | optional read replica for catalog reads |
+| `PAYPAL_CLIENT_ID` / `PAYPAL_CLIENT_SECRET` | sandbox keys | enables PayPal; SAR is converted to USD at the 3.75 peg |
+| `PAYMENT_SANDBOX_ENABLED` | `true` / `false` | local test gateway (never in production) |
+
+## Author
+
+**Mohamed Abdo** — Full Stack Developer · [GitHub](https://github.com/m77mdabdo) · mohamedabdo2002815@gmail.com
+
+## License
+
+MIT
