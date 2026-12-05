@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Admin\Http;
+
+use App\Core\Http\HttpException;
+use App\Core\Http\Request;
+use App\Core\Http\Response;
+use App\Core\Http\UrlGenerator;
+use App\Core\Session\Session;
+use App\Core\Support\Clock;
+use App\Core\Validation\Validator;
+use App\Core\View\View;
+use App\Modules\Booking\Contracts\PlatformStats;
+use App\Modules\Hotel\Contracts\HotelAdministration;
+use App\Modules\Hotel\Domain\HotelStatus;
+use App\Modules\Identity\Contracts\CurrentUser;
+use App\Modules\Identity\Contracts\UserAdministration;
+
+final class AdminController
+{
+    private const PAGE_SIZE = 25;
+
+    public function __construct(
+        private readonly View $view,
+        private readonly Validator $validator,
+        private readonly CurrentUser $auth,
+        private readonly HotelAdministration $hotels,
+        private readonly UserAdministration $users,
+        private readonly PlatformStats $stats,
+        private readonly UrlGenerator $url,
+        private readonly Session $session,
+        private readonly Clock $clock,
+    ) {
+    }
+
+    public function dashboard(Request $request): Response
+    {
+        return Response::html($this->view->render('admin/dashboard', [
+            'hotelCounts' => $this->hotels->countByStatus(),
+            'userCount' => $this->users->count(),
+            'stats' => $this->stats->last30Days($this->clock->now()),
+            'pendingHotels' => $this->hotels->list(HotelStatus::Pending->value, null, 10),
+        ]));
+    }
+
+    public function hotels(Request $request): Response
+    {
+        $status = HotelStatus::tryFrom($request->string('status'))?->value;
+        $before = filter_var($request->query('before'), FILTER_VALIDATE_INT);
+        $list = $this->hotels->list($status, $before !== false ? (int) $before : null, self::PAGE_SIZE + 1);
+        $hasMore = count($list) > self::PAGE_SIZE;
+        $list = array_slice($list, 0, self::PAGE_SIZE);
+
+        return Response::html($this->view->render('admin/hotels', [
+            'hotels' => $list,
+            'status' => $status,
+            'next' => $hasMore ? $list[array_key_last($list)]->id : null,
+        ]));
+    }
+
+    public function updateHotelStatus(Request $request, string $hotelId): Response
+    {
+        $data = $this->validator->validate($request->all(), ['status' => 'required|in:pending,active,suspended']);
+        $hotel = $this->hotels->changeStatus((int) $hotelId, HotelStatus::from((string) $data['status']), $this->auth->require()->id)
+            ?? throw HttpException::notFound();
+        $this->session->flash('success', $hotel->name . ' is now ' . HotelStatus::from((string) $data['status'])->label() . '.');
+
+        return Response::redirect($this->url->previous($request));
+    }
+
+    public function users(Request $request): Response
+    {
+        $before = filter_var($request->query('before'), FILTER_VALIDATE_INT);
+        $search = mb_substr($request->string('q'), 0, 100);
+        $list = $this->users->list($before !== false ? (int) $before : null, self::PAGE_SIZE + 1, $search);
+        $hasMore = count($list) > self::PAGE_SIZE;
+        $list = array_slice($list, 0, self::PAGE_SIZE);
+
+        return Response::html($this->view->render('admin/users', [
+            'users' => $list,
+            'q' => $search,
+            'next' => $hasMore ? $list[array_key_last($list)]->id : null,
+        ]));
+    }
+
+    public function updateUserStatus(Request $request, string $userId): Response
+    {
+        $data = $this->validator->validate($request->all(), ['active' => 'required|in:0,1']);
+        if ((int) $userId === $this->auth->require()->id) {
+            $this->session->flash('error', 'You cannot deactivate your own account.');
+
+            return Response::redirect($this->url->route('admin.users'));
+        }
+
+        $this->users->setActive((int) $userId, $data['active'] === '1');
+        $this->session->flash('success', 'User ' . ($data['active'] === '1' ? 'activated.' : 'deactivated.'));
+
+        return Response::redirect($this->url->previous($request));
+    }
+}
