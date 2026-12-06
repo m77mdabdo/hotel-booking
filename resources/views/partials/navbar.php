@@ -11,8 +11,10 @@ $active = static fn (string $prefix, bool $exact = false): string => ($exact ? $
         </button>
         <div class="collapse navbar-collapse" id="ftco-nav">
             <ul class="navbar-nav ml-auto align-items-lg-center">
-                <li class="nav-item<?= $active('/', true) ?>"><a href="<?= e(route('home')) ?>" class="nav-link"><?= e(__('Home')) ?></a></li>
                 <li class="nav-item<?= $active('/hotels') ?>"><a href="<?= e(route('hotels.index')) ?>" class="nav-link"><?= e(__('Hotels')) ?></a></li>
+                <li class="nav-item<?= $active('/destinations') ?>"><a href="<?= e(route('destinations.index')) ?>" class="nav-link"><?= e(__('Destinations')) ?></a></li>
+                <li class="nav-item<?= $active('/map') ?>"><a href="<?= e(route('destinations.map')) ?>" class="nav-link"><?= e(__('Map')) ?></a></li>
+                <li class="nav-item<?= $active('/offers') ?>"><a href="<?= e(route('pages.offers')) ?>" class="nav-link"><?= e(__('Offers')) ?></a></li>
                 <?php if ($currentUser !== null): ?>
                     <li class="nav-item<?= $active('/account/bookings') ?>"><a href="<?= e(route('bookings.index')) ?>" class="nav-link"><?= e(__('My bookings')) ?></a></li>
                     <li class="nav-item<?= $active('/manage') ?>"><a href="<?= e(route('manage.index')) ?>" class="nav-link"><?= e(__('Manage')) ?></a></li>
@@ -28,6 +30,7 @@ $active = static fn (string $prefix, bool $exact = false): string => ($exact ? $
                             <a class="dropdown-item" href="<?= e(route('account.edit')) ?>"><span class="fa fa-cog mr-2"></span><?= e(__('Account')) ?></a>
                             <a class="dropdown-item" href="<?= e(route('bookings.index')) ?>"><span class="fa fa-calendar-check-o mr-2"></span><?= e(__('My bookings')) ?></a>
                             <a class="dropdown-item" href="<?= e(route('notifications.index')) ?>"><span class="fa fa-bell-o mr-2"></span><?= e(__('Notifications')) ?></a>
+                            <a class="dropdown-item" href="<?= e(route('account.rewards')) ?>"><span class="fa fa-diamond mr-2"></span><?= e(__('Nuzul points')) ?></a>
                             <div class="dropdown-divider"></div>
                             <form method="post" action="<?= e(route('logout')) ?>" class="px-0">
                                 <?= csrf_field() ?>

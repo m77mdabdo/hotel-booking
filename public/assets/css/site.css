@@ -1,9 +1,9 @@
 /* Nuzul additions on top of the "Vacation Rental" template.
-   Palette: template structure, primary recoloured to "Najd clay" #c96f4f, ink #111, sand #f8f5f0. */
+   Palette: template structure, primary recoloured to "Najd clay" #0e6e73, ink #111, sand #f8f5f0. */
 
 :root {
-  --primary: #c96f4f;
-  --primary-dark: #b35c3e;
+  --primary: #0e6e73;
+  --primary-dark: #0a5458;
   --ink: #111111;
   --sand: #f8f5f0;
   --line: rgba(0, 0, 0, 0.08);
@@ -35,7 +35,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, input:focus-visible, 
 .bell-list { max-height: 360px; overflow-y: auto; }
 .bell-item { display: block; padding: 12px 16px; border-bottom: 1px solid var(--line); color: var(--ink); white-space: normal; }
 .bell-item:hover { background: var(--sand); text-decoration: none; color: var(--ink); }
-.bell-item.unread { background: #fdf3ef; }
+.bell-item.unread { background: #eef6f6; }
 .bell-item strong { display: block; font-size: 13px; font-weight: 600; }
 .bell-item span { display: block; font-size: 12px; color: var(--muted); line-height: 1.45; }
 .bell-item time { display: block; font-size: 11px; color: #999; margin-top: 4px; }
@@ -80,7 +80,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, input:focus-visible, 
 .availability.none { color: var(--danger); }
 
 /* Signature: brass key tag + nights strip */
-.key-tag { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 10px; border-radius: 10px 22px 22px 10px; background: linear-gradient(#d18766, #b35c3e); color: #fff; font-family: "Playfair Display", serif; font-size: 18px; letter-spacing: .05em; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 10px rgba(179, 92, 62, .25); }
+.key-tag { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 10px; border-radius: 10px 22px 22px 10px; background: linear-gradient(#1a8a8f, #0a5458); color: #fff; font-family: "Marcellus", "Playfair Display", serif; font-size: 18px; letter-spacing: .05em; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 10px rgba(179, 92, 62, .25); }
 .key-tag::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .4); }
 .nights { display: inline-flex; gap: 4px; vertical-align: middle; }
 .nights i { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); display: block; }
@@ -89,7 +89,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, input:focus-visible, 
 /* Panels used across account / booking pages */
 .panel-card { background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 30px -20px rgba(0, 0, 0, .3); margin-bottom: 24px; }
 .panel-card .panel-head { padding: 18px 24px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
-.panel-card .panel-head h3 { font-size: 18px; margin: 0; font-family: "Playfair Display", serif; }
+.panel-card .panel-head h3 { font-size: 18px; margin: 0; font-family: "Marcellus", "Playfair Display", serif; }
 .panel-card .panel-body { padding: 24px; }
 .kv { display: grid; grid-template-columns: 130px 1fr; gap: 10px 16px; margin: 0; font-size: 14px; }
 .kv dt { color: var(--muted); font-weight: 400; }
@@ -99,7 +99,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, input:focus-visible, 
 .field-error { color: var(--danger); font-size: 13px; margin-top: 6px; }
 .form-label { font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
 .choice { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #e6e6e6; cursor: pointer; margin-bottom: 10px; transition: border-color .15s ease, background-color .15s ease; }
-.choice:has(input:checked) { border-color: var(--primary); background: #fdf3ef; }
+.choice:has(input:checked) { border-color: var(--primary); background: #eef6f6; }
 .choice input { margin-top: 4px; accent-color: var(--primary); }
 .choice strong { display: block; color: var(--ink); font-weight: 600; }
 .choice small { color: var(--muted); }
@@ -110,7 +110,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, input:focus-visible, 
 .status-danger { background: #fbe5e2; color: var(--danger); }
 
 .timeline-box { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
-.timeline-box .date strong { display: block; font-family: "Playfair Display", serif; font-size: 26px; color: var(--ink); }
+.timeline-box .date strong { display: block; font-family: "Marcellus", "Playfair Display", serif; font-size: 26px; color: var(--ink); }
 .timeline-box .date span { font-size: 13px; color: var(--muted); }
 .timeline-box .date:last-child { text-align: end; }
 
@@ -120,12 +120,12 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, input:focus-visible, 
 .total-row strong { font-size: 24px; color: var(--ink); }
 
 .empty-state { text-align: center; padding: 60px 20px; background: #fff; border: 1px dashed #ddd; }
-.empty-state h3 { font-family: "Playfair Display", serif; }
+.empty-state h3 { font-family: "Marcellus", "Playfair Display", serif; }
 
 .list-row { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--line); color: var(--ink); }
 .list-row:last-child { border-bottom: 0; }
 .list-row:hover { background: var(--sand); text-decoration: none; color: var(--ink); }
-.list-row.unread { background: #fdf3ef; }
+.list-row.unread { background: #eef6f6; }
 
 .auth-card { max-width: 460px; margin: -120px auto 0; position: relative; z-index: 3; }
 .auth-card .appointment-form { margin-top: 0 !important; }
@@ -133,7 +133,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, input:focus-visible, 
 
 .test-card { padding: 18px 20px; background: #111; color: #f2e9dd; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
 
-.error-page .code { font-family: "Playfair Display", serif; font-size: 96px; color: var(--primary); line-height: 1; }
+.error-page .code { font-family: "Marcellus", "Playfair Display", serif; font-size: 96px; color: var(--primary); line-height: 1; }
 .trace { direction: ltr; text-align: left; white-space: pre-wrap; font-size: 12px; background: #111; color: #eee; padding: 16px; max-height: 420px; overflow: auto; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -145,7 +145,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, input:focus-visible, 
 @media (min-width: 992px) { .ftco-services .container { margin-top: 0; } }
 
 /* Heading face used by views instead of inline font-family (switches to an Arabic face in RTL). */
-.font-heading { font-family: "Playfair Display", serif; }
+.font-heading { font-family: "Marcellus", "Playfair Display", serif; }
 
 /* Logical spacing helpers used where a margin must follow the reading direction. */
 .me-2 { margin-inline-end: .5rem !important; }

@@ -1,0 +1,291 @@
+/*
+ * Nuzul layer on top of the Vacation Rental template.
+ * Palette: Red Sea teal (actions), Hegra sandstone gold (stars, ratings), Asir night ink (text, dark bands),
+ * sand (quiet panels). Headings in Marcellus — inscription capitals, a nod to Nabataean stonework.
+ */
+:root {
+  --nz-teal: #0e6e73;
+  --nz-teal-deep: #0a5458;
+  --nz-gold: #b8862f;
+  --nz-ink: #17212b;
+  --nz-sand: #f4efe6;
+  --nz-line: rgba(23, 33, 43, .1);
+  --nz-muted: #5f6b76;
+  --nz-ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+h1, h2, h3, .nz-h3 { font-family: "Marcellus", "Playfair Display", serif; font-weight: 400; color: var(--nz-ink); }
+.nz-muted { color: var(--nz-muted); }
+.nz-lead { font-size: 17px; line-height: 1.75; color: #3c4752; max-width: 68ch; }
+.nz-h3 { font-size: 22px; margin: 24px 0 12px; }
+
+/* Sections ------------------------------------------------------------------- */
+.nz-section { padding: 72px 0; }
+.nz-sand { background: var(--nz-sand); }
+.nz-ink { background: var(--nz-ink); color: rgba(255, 255, 255, .82); }
+.nz-ink h2 { color: #fff; }
+.nz-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 28px; }
+.nz-head h2 { font-size: 34px; margin: 0; }
+.nz-head p { flex-basis: 100%; margin: 0; color: var(--nz-muted); max-width: 70ch; }
+.nz-ink .nz-head p { color: rgba(255, 255, 255, .7); }
+.nz-head a { font-weight: 500; }
+
+/* Hero: slow cross-fade between real destination photos (one orchestrated motion) */
+.nz-hero { position: relative; min-height: 640px; height: 86vh; max-height: 820px; color: #fff; overflow: hidden; display: flex; align-items: center; }
+.nz-hero-slides, .nz-hero-slide { position: absolute; inset: 0; margin: 0; }
+.nz-hero-slide { opacity: 0; transition: opacity 1.6s var(--nz-ease); }
+.nz-hero-slide.is-active { opacity: 1; }
+.nz-hero-slide img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); }
+.nz-hero-slide.is-active img { animation: nz-drift 9s linear forwards; }
+@keyframes nz-drift { from { transform: scale(1.06); } to { transform: scale(1); } }
+.nz-hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 18, 26, .25) 0%, rgba(10, 18, 26, .15) 40%, rgba(10, 18, 26, .7) 100%); }
+.nz-hero-inner { position: relative; padding-top: 60px; }
+.nz-hero h1 { color: #fff; font-size: clamp(38px, 5.6vw, 72px); line-height: 1.05; max-width: 14ch; margin-bottom: 18px; }
+.nz-hero-lead { font-size: 18px; max-width: 52ch; color: rgba(255, 255, 255, .9); }
+.nz-hero-caption { font-size: 13px; color: rgba(255, 255, 255, .75); margin-top: 28px; }
+.nz-hero-caption .fa { margin-inline-end: 6px; }
+.home-hero, .search-panel { position: relative; z-index: 3; }
+@media (prefers-reduced-motion: reduce) {
+  .nz-hero-slide { transition: none; }
+  .nz-hero-slide.is-active img { animation: none; transform: none; }
+}
+
+/* Destination mosaic --------------------------------------------------------- */
+.nz-mosaic { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 210px; gap: 14px; }
+.nz-tile { position: relative; display: block; overflow: hidden; border-radius: 6px; color: #fff; background: var(--nz-ink); }
+.nz-tile-lg { grid-column: span 2; grid-row: span 2; }
+.nz-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--nz-ease); }
+.nz-tile:hover img, .nz-tile:focus-visible img { transform: scale(1.04); }
+.nz-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(10, 18, 26, .78)); }
+.nz-tile-text { position: absolute; inset-inline: 18px; bottom: 16px; z-index: 1; display: grid; gap: 2px; }
+.nz-tile-text strong { font-family: "Marcellus", serif; font-weight: 400; font-size: 24px; color: #fff; }
+.nz-tile-lg .nz-tile-text strong { font-size: 36px; }
+.nz-tile-text span { font-size: 14px; color: rgba(255, 255, 255, .88); }
+.nz-tile-text small { font-size: 12px; color: rgba(255, 255, 255, .72); }
+.nz-tile:hover, .nz-tile:focus { color: #fff; }
+@media (max-width: 991.98px) { .nz-mosaic { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 180px; } }
+@media (max-width: 575.98px) { .nz-mosaic { grid-template-columns: 1fr; } .nz-tile-lg { grid-column: auto; grid-row: span 1; } .nz-tile-lg .nz-tile-text strong { font-size: 26px; } }
+.nz-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); grid-auto-rows: 180px; gap: 14px; }
+
+/* Map band and maps ------------------------------------------------------------ */
+.nz-mapband { background: linear-gradient(180deg, #fff 0, var(--nz-sand) 100%); }
+.nz-mapband h2 { font-size: 36px; }
+.nz-minimap { height: 380px; border-radius: 8px; overflow: hidden; box-shadow: 0 24px 48px -28px rgba(23, 33, 43, .45); }
+.nz-citymap { height: 340px; border-radius: 8px; overflow: hidden; border: 1px solid var(--nz-line); }
+.leaflet-container { font: inherit; background: #e8e2d6; }
+.nz-pin-wrap { background: none; border: 0; }
+.nz-pin { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--nz-teal); color: #fff; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .3); font-size: 13px; transition: transform .2s var(--nz-ease), background-color .2s; }
+.nz-pin.is-active, .nz-pin:hover { background: var(--nz-gold); transform: scale(1.12); }
+.nz-hpin { display: inline-flex; align-items: center; gap: 3px; padding: 3px 8px; border-radius: 13px; background: #fff; color: var(--nz-ink); font-size: 12px; font-weight: 600; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); white-space: nowrap; }
+.nz-hpin .fa { color: var(--nz-gold); font-size: 10px; }
+.nz-hpin-6, .nz-hpin-7 { background: var(--nz-ink); color: #fff; }
+.nz-pop { width: 200px; display: grid; gap: 4px; }
+.nz-pop img { width: 100%; height: 110px; object-fit: cover; border-radius: 4px; }
+.nz-pop-name { font-weight: 600; color: var(--nz-ink); }
+.nz-pop-meta { font-size: 12px; color: var(--nz-muted); }
+
+/* Full map page */
+.nz-mapapp { display: grid; grid-template-columns: 400px 1fr; height: calc(100vh - 118px); min-height: 560px; border-top: 1px solid var(--nz-line); }
+.nz-mapapp-panel { overflow-y: auto; padding: 24px; background: #fff; border-inline-end: 1px solid var(--nz-line); }
+.nz-mapapp-panel h1 { font-size: 32px; margin-bottom: 6px; }
+.nz-mapapp-canvas { min-height: 420px; }
+.nz-citylist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.nz-citylist button, .nz-starchips button { border: 1px solid var(--nz-line); background: #fff; border-radius: 18px; padding: 5px 12px; font-size: 13px; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.nz-citylist button:hover, .nz-starchips button:hover { border-color: var(--nz-teal); }
+.nz-citylist .num, .nz-starchips .num { color: var(--nz-muted); margin-inline-start: 2px; }
+.nz-mapapp-city { display: none; }
+.nz-mapapp.has-city .nz-mapapp-city { display: block; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--nz-line); }
+.nz-mapapp-city h2 { font-size: 28px; margin: 0; }
+.nz-starchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.nz-starchips .fa { color: var(--nz-gold); font-size: 11px; }
+.nz-starchips button[aria-pressed="true"] { background: var(--nz-ink); color: #fff; border-color: var(--nz-ink); }
+.nz-starchips button[aria-pressed="true"] .num { color: rgba(255, 255, 255, .7); }
+.nz-starchips button:disabled { opacity: .4; cursor: default; }
+.nz-maplist { display: grid; gap: 10px; }
+.nz-map-item { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 8px; border-radius: 6px; color: inherit; transition: background-color .15s; }
+.nz-map-item:hover { background: var(--nz-sand); color: inherit; }
+.nz-map-item img { width: 92px; height: 72px; object-fit: cover; border-radius: 4px; }
+.nz-map-item-body { display: grid; gap: 1px; align-content: start; }
+.nz-map-item-body strong { color: var(--nz-ink); font-weight: 600; font-size: 15px; }
+.nz-map-item-meta { font-size: 12px; color: var(--nz-muted); }
+.nz-map-item-price { font-size: 13px; font-weight: 600; color: var(--nz-teal-deep); }
+.nz-map-empty { color: var(--nz-muted); padding: 12px 0; }
+@media (max-width: 991.98px) {
+  .nz-mapapp { grid-template-columns: 1fr; grid-template-rows: 55vh auto; height: auto; }
+  .nz-mapapp-canvas { order: -1; }
+  .nz-mapapp-panel { border: 0; }
+}
+
+/* Stars, ratings, prices ---------------------------------------------------- */
+.nz-stars { display: inline-flex; align-items: center; gap: 1px; color: var(--nz-gold); font-size: 11px; }
+.nz-stars em { font-style: normal; font-size: 12px; color: var(--nz-muted); margin-inline-start: 6px; }
+.nz-rating { display: inline-flex; align-items: center; gap: 8px; }
+.nz-rating b { display: inline-grid; place-items: center; min-width: 38px; height: 30px; padding: 0 6px; border-radius: 6px 6px 6px 0; background: var(--nz-ink); color: #fff; font-weight: 600; }
+.nz-rating span { font-size: 13px; color: var(--nz-muted); }
+.nz-price small { color: var(--nz-muted); font-size: 12px; }
+.nz-price strong { color: var(--nz-ink); font-size: 18px; }
+
+/* Hotel class tiles ------------------------------------------------------------ */
+.nz-classes { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+.nz-class { display: grid; gap: 6px; padding: 18px 14px; border: 1px solid var(--nz-line); border-radius: 6px; color: var(--nz-ink); background: #fff; transition: border-color .2s, transform .2s var(--nz-ease); }
+.nz-class:hover { border-color: var(--nz-gold); transform: translateY(-2px); color: var(--nz-ink); }
+.nz-class-num { font-family: "Marcellus", serif; font-size: 40px; line-height: 1; }
+.nz-class:nth-child(n+6) { background: var(--nz-ink); color: #fff; border-color: var(--nz-ink); }
+.nz-class:nth-child(n+6) .nz-class-name { color: rgba(255, 255, 255, .75); }
+.nz-class-name { font-size: 13px; color: var(--nz-muted); }
+@media (max-width: 991.98px) { .nz-classes { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 575.98px) { .nz-classes { grid-template-columns: repeat(2, 1fr); } }
+
+/* Hotel cards --------------------------------------------------------------- */
+.nz-card { display: flex; flex-direction: column; background: #fff; border-radius: 6px; overflow: hidden; border: 1px solid var(--nz-line); }
+.nz-card-media { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--nz-sand); }
+.nz-card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--nz-ease); }
+.nz-card:hover .nz-card-media img { transform: scale(1.04); }
+.nz-card-score { position: absolute; top: 12px; inset-inline-end: 12px; background: var(--nz-ink); color: #fff; font-weight: 600; padding: 4px 9px; border-radius: 6px 6px 6px 0; font-size: 14px; }
+.nz-card-body { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px 20px; flex: 1; }
+.nz-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; color: var(--nz-muted); }
+.nz-card h3 { font-size: 22px; margin: 2px 0; }
+.nz-card h3 a { color: var(--nz-ink); }
+.nz-card p { font-size: 14px; color: #4d5863; margin: 0; }
+.nz-card-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--nz-line); }
+
+/* Destination grid and rows ------------------------------------------------- */
+.nz-dest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+.nz-dest { display: grid; color: inherit; border-radius: 6px; overflow: hidden; background: #fff; border: 1px solid var(--nz-line); }
+.nz-dest:hover { color: inherit; border-color: var(--nz-teal); }
+.nz-dest-img { aspect-ratio: 16 / 10; overflow: hidden; }
+.nz-dest-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--nz-ease); }
+.nz-dest:hover .nz-dest-img img { transform: scale(1.04); }
+.nz-dest-body { display: grid; gap: 4px; padding: 18px 20px 20px; }
+.nz-dest-body strong { font-family: "Marcellus", serif; font-weight: 400; font-size: 26px; color: var(--nz-ink); }
+.nz-dest-meta { font-size: 13px; color: var(--nz-teal-deep); margin-top: 6px; }
+.nz-highlights { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+.nz-highlights li { padding: 6px 12px; border-radius: 16px; background: var(--nz-sand); font-size: 14px; }
+.nz-starbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px; }
+.nz-starbar a, .nz-starbar span { padding: 6px 14px; border: 1px solid var(--nz-line); border-radius: 18px; font-size: 14px; color: var(--nz-ink); }
+.nz-starbar .fa { color: var(--nz-gold); font-size: 11px; }
+.nz-starbar .num { color: var(--nz-muted); }
+.nz-starbar a[aria-current] { background: var(--nz-ink); color: #fff; border-color: var(--nz-ink); }
+.nz-starbar a[aria-current] .num { color: rgba(255, 255, 255, .7); }
+.nz-starbar .is-empty { opacity: .45; }
+.nz-list { display: grid; gap: 12px; }
+.nz-row { display: grid; grid-template-columns: 180px 1fr auto; gap: 20px; align-items: center; padding: 12px; border: 1px solid var(--nz-line); border-radius: 6px; color: inherit; background: #fff; }
+.nz-row:hover { border-color: var(--nz-teal); color: inherit; }
+.nz-row img { width: 180px; height: 120px; object-fit: cover; border-radius: 4px; }
+.nz-row-body { display: grid; gap: 4px; }
+.nz-row-body strong { font-family: "Marcellus", serif; font-weight: 400; font-size: 22px; color: var(--nz-ink); }
+.nz-row-side { display: grid; justify-items: end; gap: 10px; padding-inline-end: 8px; }
+@media (max-width: 767.98px) { .nz-row { grid-template-columns: 110px 1fr; } .nz-row img { width: 110px; height: 90px; } .nz-row-side { grid-column: 1 / -1; justify-items: start; } }
+
+/* Offers, quotes, partner band ----------------------------------------------- */
+.nz-offer { height: 100%; padding: 22px; border: 1px dashed rgba(14, 110, 115, .45); border-radius: 6px; background: #fff; }
+.nz-offer-value { display: block; font-family: "Marcellus", serif; font-weight: 400; font-size: 30px; color: var(--nz-teal-deep); margin-bottom: 6px; }
+.nz-code { display: inline-block; padding: 6px 12px; border-radius: 4px; background: var(--nz-sand); color: var(--nz-ink); font-size: 15px; letter-spacing: .06em; cursor: copy; }
+.nz-code.is-copied { background: var(--nz-teal); color: #fff; }
+.nz-quote { margin: 0; height: 100%; padding: 26px; border-radius: 6px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .1); }
+.nz-quote-title { font-family: "Marcellus", serif; color: #fff; font-size: 21px; margin: 10px 0 8px; }
+.nz-quote p { color: rgba(255, 255, 255, .78); }
+.nz-quote footer { font-size: 13px; color: rgba(255, 255, 255, .6); }
+.nz-quote footer a { color: #8fd3d6; }
+.nz-partner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 40px; border-radius: 8px; background: var(--nz-sand); }
+.nz-partner h2 { font-size: 32px; }
+.nz-partner p { margin: 0; max-width: 60ch; color: #4d5863; }
+.nz-partner-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Template overrides that keep the palette coherent ----------------------- */
+.btn.btn-primary { background: var(--nz-teal); border-color: var(--nz-teal); }
+.btn.btn-primary:hover, .btn.btn-primary:focus { background: var(--nz-teal-deep); border-color: var(--nz-teal-deep); }
+.wrap { background: var(--nz-ink); }
+.ftco-navbar-light .navbar-brand span { color: var(--nz-teal); }
+.stars-inline { color: var(--nz-gold); }
+
+/* RTL */
+html[dir="rtl"] .nz-hero h1, html[dir="rtl"] .nz-head h2, html[dir="rtl"] .nz-tile-text strong, html[dir="rtl"] .nz-card h3,
+html[dir="rtl"] .nz-dest-body strong, html[dir="rtl"] .nz-row-body strong, html[dir="rtl"] .nz-class-num, html[dir="rtl"] .nz-offer-value,
+html[dir="rtl"] .nz-quote-title, html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3 { font-family: "El Messiri", "Tajawal", serif; }
+html[dir="rtl"] .nz-hero h1 { line-height: 1.25; }
+html[dir="rtl"] .nz-rating b, html[dir="rtl"] .nz-card-score { border-radius: 6px 6px 0 6px; }
+html[dir="rtl"] .bo-nav a[aria-current="page"] { box-shadow: inset -3px 0 0 var(--nz-teal); }
+
+/* Company pages */
+.nz-checks { list-style: none; padding: 0; display: grid; gap: 10px; }
+.nz-checks li { position: relative; padding-inline-start: 28px; }
+.nz-checks li::before { content: "\f00c"; font-family: FontAwesome; position: absolute; inset-inline-start: 0; top: 1px; color: var(--nz-teal); }
+.nz-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--nz-line); border: 1px solid var(--nz-line); border-radius: 6px; overflow: hidden; }
+.nz-facts div { background: #fff; padding: 22px; }
+.nz-facts dt { font-weight: 400; color: var(--nz-muted); font-size: 14px; }
+.nz-facts dd { font-family: "Marcellus", serif; font-size: 40px; margin: 4px 0 0; color: var(--nz-ink); }
+.nz-feature { height: 100%; padding: 22px; background: #fff; border-radius: 6px; border: 1px solid var(--nz-line); }
+.nz-feature .fa { font-size: 22px; color: var(--nz-teal); }
+.nz-feature h3 { font-size: 20px; margin: 12px 0 6px; }
+.nz-feature p { margin: 0; color: #4d5863; font-size: 14px; }
+.nz-terms { list-style: none; padding: 0; margin: 0 0 14px; font-size: 13px; color: var(--nz-muted); display: grid; gap: 2px; }
+.nz-faq { display: grid; gap: 8px; margin-bottom: 8px; }
+.nz-faq details { border: 1px solid var(--nz-line); border-radius: 6px; padding: 14px 18px; background: #fff; }
+.nz-faq summary { cursor: pointer; font-weight: 500; color: var(--nz-ink); }
+.nz-faq details[open] summary { margin-bottom: 8px; }
+.nz-faq p { margin: 0; color: #4d5863; }
+.nz-contact dt { font-weight: 500; color: var(--nz-muted); font-size: 14px; margin-top: 16px; }
+.nz-contact dd { font-size: 17px; margin: 2px 0 0; }
+.nz-legal { max-width: 760px; }
+
+/* Hotel page */
+.nz-bookbox { margin-top: -250px; }
+@media (max-width: 991.98px) { .nz-bookbox { margin-top: 24px; } }
+.nz-hotel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.nz-hotel-head .nz-stars { font-size: 14px; }
+.nz-policies { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px 24px; margin: 20px 0; padding: 18px 0; border-block: 1px solid var(--nz-line); }
+.nz-policies dt { font-weight: 400; color: var(--nz-muted); font-size: 13px; }
+.nz-policies dd { margin: 2px 0 0; color: var(--nz-ink); }
+.nz-extras-list { list-style: none; padding: 0; margin: 0 0 6px; display: grid; gap: 1px; background: var(--nz-line); border: 1px solid var(--nz-line); border-radius: 6px; overflow: hidden; }
+.nz-extras-list li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; background: #fff; }
+.nz-scorecard { padding: 22px; border-radius: 6px; background: var(--nz-sand); display: grid; gap: 10px; }
+.nz-scorecard-main { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+.nz-scorecard-main strong { font-family: "Marcellus", serif; font-weight: 400; font-size: 46px; color: var(--nz-ink); line-height: 1; }
+.nz-scorecard-main span { color: var(--nz-muted); }
+.nz-bar { display: grid; grid-template-columns: 130px 1fr 34px; align-items: center; gap: 10px; font-size: 14px; }
+.nz-bar-track { height: 6px; border-radius: 3px; background: rgba(23, 33, 43, .1); overflow: hidden; }
+.nz-bar-track i { display: block; height: 100%; background: var(--nz-teal); }
+.nz-reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+.nz-review { padding: 22px; border: 1px solid var(--nz-line); border-radius: 6px; background: #fff; }
+.nz-review header { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.nz-review header div { display: grid; }
+.nz-review strong { color: var(--nz-ink); }
+.nz-reply { margin-top: 12px; padding: 12px 14px; border-inline-start: 3px solid var(--nz-teal); background: #f6fafa; font-size: 14px; }
+@media (max-width: 575.98px) { .nz-reviews { grid-template-columns: 1fr; } .nz-bar { grid-template-columns: 110px 1fr 30px; } }
+
+/* Checkout */
+.nz-extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.nz-extras .choice { margin: 0; }
+.nz-inline { display: flex; gap: 8px; }
+.nz-inline .form-control { flex: 1; }
+.nz-ok { color: var(--nz-teal-deep); margin: 6px 0 0; }
+.nz-company summary { list-style: none; cursor: pointer; }
+.nz-company summary::-webkit-details-marker { display: none; }
+.nz-company summary h3::after { content: "\f107"; font-family: FontAwesome; margin-inline-start: 8px; color: var(--nz-muted); }
+.nz-company[open] summary h3::after { content: "\f106"; }
+.nz-breakdown { list-style: none; padding: 12px 0 0; margin: 12px 0 0; border-top: 1px solid var(--nz-line); display: grid; gap: 6px; font-size: 14px; }
+.nz-breakdown li { display: flex; justify-content: space-between; gap: 10px; }
+.nz-saving { color: var(--nz-teal-deep); }
+.nz-sticky { position: sticky; top: 90px; }
+.key-tag-sm { display: inline-block; padding: 2px 8px; margin: 2px; border-radius: 4px; background: #fff; font-size: 13px; direction: ltr; }
+
+/* Reviews form */
+.nz-rate { border: 0; padding: 0; margin: 0; }
+.nz-rate legend { font-size: 14px; font-weight: 500; color: var(--nz-ink); margin-bottom: 4px; }
+.nz-rate-main legend { font-family: "Marcellus", serif; font-size: 22px; }
+.nz-rate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 18px; margin-top: 22px; }
+.nz-starinput { display: inline-flex; flex-direction: row-reverse; gap: 4px; }
+html[dir="rtl"] .nz-starinput { flex-direction: row-reverse; }
+.nz-starinput input { position: absolute; opacity: 0; pointer-events: none; }
+.nz-starinput label { font-size: 26px; color: #d5d9dd; cursor: pointer; margin: 0; transition: color .12s; }
+.nz-rate-main .nz-starinput label { font-size: 34px; }
+.nz-starinput label:hover, .nz-starinput label:hover ~ label, .nz-starinput input:checked ~ label { color: var(--nz-gold); }
+.nz-starinput input:focus-visible + label { outline: 2px solid var(--nz-teal); outline-offset: 2px; border-radius: 4px; }
+/* Points */
+.nz-points { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.nz-points > div { display: grid; gap: 4px; padding: 24px; border-radius: 6px; background: var(--nz-ink); color: rgba(255, 255, 255, .8); }
+.nz-points > div:last-child { background: var(--nz-sand); color: var(--nz-ink); }
+.nz-points strong { font-family: "Marcellus", serif; font-weight: 400; font-size: 48px; color: inherit; line-height: 1.1; }
+.nz-points > div:first-child strong { color: #fff; }
+@media (max-width: 575.98px) { .nz-points { grid-template-columns: 1fr; } }

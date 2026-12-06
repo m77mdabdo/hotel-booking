@@ -15,7 +15,8 @@ $pageTitle = ($title ?? __('Manage')) . ' · ' . __($appName);
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title><?= e($pageTitle) ?></title>
 <?= $this->insert('partials/head-assets') ?>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='18' text-anchor='middle' fill='%23c96f4f'%3EN%3C/text%3E%3C/svg%3E">
+<?= $this->section('head') ?>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='18' text-anchor='middle' fill='%230e6e73'%3EN%3C/text%3E%3C/svg%3E">
 </head>
 <body class="bo-body">
 <a class="skip-link" href="#main"><?= e(__('Skip to content')) ?></a>
@@ -46,5 +47,6 @@ $pageTitle = ($title ?? __('Manage')) . ' · ' . __($appName);
     </main>
 </div>
 <?= $this->insert('partials/scripts') ?>
+<?= $this->section('scripts') ?>
 </body>
 </html>
