@@ -17,6 +17,8 @@ use App\Modules\Hotel\Application\InvalidateCatalogCache;
 use App\Modules\Hotel\Contracts\HotelAccess;
 use App\Modules\Hotel\Contracts\HotelAdministration;
 use App\Modules\Hotel\Contracts\HotelCatalog;
+use App\Modules\Hotel\Contracts\HotelDirectory;
+use App\Modules\Hotel\Application\HotelDirectoryService;
 use App\Modules\Hotel\Domain\StaffRole;
 use App\Modules\Hotel\Events\HotelInventoryChanged;
 use App\Modules\Hotel\Events\HotelStatusChanged;
@@ -36,6 +38,7 @@ final class HotelModule implements Module
         $container->bind(HotelAccess::class, HotelAccessService::class);
         $container->bind(HotelCatalog::class, CatalogService::class);
         $container->bind(HotelAdministration::class, HotelAdministrationService::class);
+        $container->bind(HotelDirectory::class, HotelDirectoryService::class);
         $container->set(ImageStorage::class, fn (Container $c) => new ImageStorage($c->get(Application::class)->basePath('public')));
     }
 
