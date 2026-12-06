@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Modules\System;
 
+use App\Core\Http\Middleware\Throttle;
+use App\Modules\Identity\Http\Middleware\Authenticate;
+use App\Modules\Identity\Http\Middleware\RequirePlatformAdmin;
+use App\Modules\System\Http\PagesController;
 use App\Core\Container;
 use App\Core\Events\EventDispatcher;
 use App\Core\Http\Router;
@@ -24,6 +28,17 @@ final class SystemModule implements Module
         $router->get('/health', [HealthController::class, 'check'], 'health');
         $router->get('/install', [InstallController::class, 'show'], 'install');
         $router->post('/install', [InstallController::class, 'run'], 'install.run');
+
+        $router->get('/about', [PagesController::class, 'about'], 'pages.about');
+        $router->get('/offers', [PagesController::class, 'offers'], 'pages.offers');
+        $router->get('/help', [PagesController::class, 'help'], 'pages.help');
+        $router->get('/contact', [PagesController::class, 'contact'], 'pages.contact');
+        $router->post('/contact', [PagesController::class, 'sendContact'], 'pages.contact.send')->middleware(Throttle::class . ':contact,5,600');
+        $router->get('/legal/{page}', [PagesController::class, 'legal'], 'pages.legal');
+        $router->group('/admin/messages', [Authenticate::class, RequirePlatformAdmin::class], function (Router $r): void {
+            $r->get('/', [PagesController::class, 'messages'], 'admin.messages');
+            $r->post('/{id}/handled', [PagesController::class, 'handle'], 'admin.messages.handle');
+        });
     }
 
     public function listeners(EventDispatcher $events): void

@@ -90,7 +90,7 @@ abstract class AppTestCase extends TestCase
     {
         $pdo = $this->db->pdo();
         $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-        foreach (['invoices', 'invoice_sequences', 'reviews', 'loyalty_transactions', 'loyalty_accounts', 'promo_redemptions', 'promo_codes', 'booking_extras', 'hotel_extras', 'webhook_deliveries', 'hotel_webhooks', 'webhook_events', 'notifications', 'room_nights', 'payments', 'bookings', 'rooms', 'room_type_amenity', 'room_types', 'hotel_staff', 'hotels', 'users', 'jobs', 'sessions', 'audit_logs'] as $table) {
+        foreach (['contact_messages', 'destinations', 'invoices', 'invoice_sequences', 'reviews', 'loyalty_transactions', 'loyalty_accounts', 'promo_redemptions', 'promo_codes', 'booking_extras', 'hotel_extras', 'webhook_deliveries', 'hotel_webhooks', 'webhook_events', 'notifications', 'room_nights', 'payments', 'bookings', 'rooms', 'room_type_amenity', 'room_types', 'hotel_staff', 'hotels', 'users', 'jobs', 'sessions', 'audit_logs'] as $table) {
             $pdo->exec("TRUNCATE TABLE {$table}");
         }
         $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
