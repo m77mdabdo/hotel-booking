@@ -22,6 +22,9 @@ use App\Modules\Booking\Events\BookingExpired;
 use App\Modules\Booking\Events\BookingStatusChanged;
 use App\Modules\Booking\Infrastructure\PdoBookingRepository;
 use App\Modules\Hotel\Contracts\HotelCatalog;
+use App\Modules\Promotion\Contracts\LoyaltyWallet;
+use App\Modules\Promotion\Contracts\PromoRejected;
+use App\Modules\Promotion\Contracts\Promotions;
 use PDOException;
 
 /**
@@ -36,14 +39,21 @@ final class BookingService
         private readonly Connection $db,
         private readonly PdoBookingRepository $bookings,
         private readonly AvailabilityService $availability,
-        private readonly PricingCalculator $pricing,
+        private readonly CheckoutPricing $checkout,
         private readonly HotelCatalog $catalog,
+        private readonly Promotions $promotions,
+        private readonly LoyaltyWallet $wallet,
         private readonly EventDispatcher $events,
         private readonly Clock $clock,
         private readonly Config $config,
     ) {
     }
 
+    /**
+     * Books one room, or up to five identical rooms for a company (one group reference).
+     * All rooms, the promo code use and the points are written in one transaction:
+     * either the whole booking exists or nothing does.
+     */
     public function reserve(ReserveRoom $command): Booking
     {
         // A double-click or a retried request returns the booking that already exists.
@@ -57,19 +67,79 @@ final class BookingService
             throw new BookingRuleViolation('This room type is not available for booking.');
         }
         $this->assertStayAllowed($command, $roomType['max_guests']);
+        if ($command->rooms > 1 && $command->paymentMethod === PaymentMethod::Online) {
+            throw new BookingRuleViolation(__('Bookings of several rooms are paid at the hotel or by invoice.'), 'payment_method');
+        }
 
-        $quote = $this->pricing->quote($roomType['base_price'], $command->stay, $roomType['currency']);
         $now = $this->clock->now();
+        try {
+            $price = $this->checkout->price(
+                $roomType, $command->stay, $command->guests, $command->extraIds, $command->promoCode,
+                $command->pointsToRedeem, $command->userId, $command->rooms, $now->setTime(0, 0),
+            );
+        } catch (PromoRejected $e) {
+            throw new BookingRuleViolation($e->getMessage(), 'promo_code');
+        }
+
         $isOnline = $command->paymentMethod === PaymentMethod::Online;
         $status = $isOnline ? BookingStatus::Pending : BookingStatus::Confirmed;
+        $candidates = $this->availability->freeRoomIds($command->roomTypeId, $command->stay, self::CANDIDATE_ROOMS + $command->rooms);
+        if (count($candidates) < $command->rooms) {
+            throw new NoAvailability();
+        }
+        $groupReference = $command->rooms > 1 ? BookingReference::generate() : null;
 
-        $candidates = $this->availability->freeRoomIds($command->roomTypeId, $command->stay, self::CANDIDATE_ROOMS);
+        try {
+            $ids = $this->db->transaction(function () use ($command, $roomType, $price, $now, $isOnline, $status, $candidates, $groupReference): array {
+                $ids = [];
+                for ($i = 0; $i < $command->rooms; $i++) {
+                    $ids[] = $this->insertOneRoom($command, $roomType, $price, $now, $isOnline, $status, $candidates, $groupReference, $i);
+                }
+                if ($price['promo'] !== null) {
+                    $this->promotions->redeem($price['promo']['promo_id'], $ids[0], $command->userId, $price['discount'] * $command->rooms);
+                }
+                if ($price['points'] > 0) {
+                    $this->wallet->spend($command->userId, $price['points'], $ids[0]);
+                }
 
-        foreach ($candidates as $roomId) {
+                return $ids;
+            });
+        } catch (PromoRejected $e) {
+            throw new BookingRuleViolation($e->getMessage(), $price['points'] > 0 && $price['promo'] === null ? 'points' : 'promo_code');
+        } catch (PDOException $e) {
+            if (Connection::isUniqueViolation($e) && str_contains($e->getMessage(), 'uq_bookings_idempotency')) {
+                // The same request won a race in another process.
+                return $this->bookings->findByIdempotencyKey($command->userId, $command->idempotencyKey) ?? throw $e;
+            }
+            throw $e;
+        }
+
+        foreach ($ids as $bookingId) {
+            $this->events->dispatch(new BookingCreated($bookingId, $roomType['hotel_id'], $command->userId));
+            if ($status === BookingStatus::Confirmed) {
+                $this->events->dispatch(new BookingConfirmed($bookingId, $roomType['hotel_id'], $command->userId));
+            }
+        }
+
+        return $this->bookings->find($ids[0]) ?? throw new \LogicException('Booking vanished after insert.');
+    }
+
+    /**
+     * Inserts one booking on the first free candidate room. Each attempt runs in a savepoint: a night
+     * taken by a concurrent booking rolls back only this attempt and the next room is tried.
+     *
+     * @param list<int> $candidates shared between the rooms of a group; used rooms are removed
+     * @param array<string, mixed> $roomType
+     * @param array<string, mixed> $price
+     */
+    private function insertOneRoom(ReserveRoom $command, array $roomType, array $price, \DateTimeImmutable $now, bool $isOnline, BookingStatus $status, array &$candidates, ?string $groupReference, int $index): int
+    {
+        while (($roomId = array_shift($candidates)) !== null) {
             try {
-                $bookingId = $this->db->transaction(function () use ($command, $roomType, $quote, $now, $isOnline, $status, $roomId): int {
+                return $this->db->transaction(function () use ($command, $roomType, $price, $now, $isOnline, $status, $roomId, $groupReference, $index): int {
                     $bookingId = $this->bookings->insert([
-                        'reference' => BookingReference::generate(),
+                        'reference' => $index === 0 && $groupReference !== null ? $groupReference : BookingReference::generate(),
+                        'group_reference' => $groupReference,
                         'user_id' => $command->userId,
                         'hotel_id' => $roomType['hotel_id'],
                         'room_type_id' => $command->roomTypeId,
@@ -81,14 +151,22 @@ final class BookingService
                         'check_in' => $command->stay->checkInString(),
                         'check_out' => $command->stay->checkOutString(),
                         'nights' => $command->stay->nights(),
-                        'nightly_rate' => $quote['nightly']->amount,
-                        'total_amount' => $quote['total']->amount,
+                        'nightly_rate' => $price['nightly'],
+                        'room_amount' => $price['room'],
+                        'extras_amount' => $price['extras_total'],
+                        'discount_amount' => $price['discount'],
+                        'points_redeemed' => $index === 0 ? $price['points'] : 0,
+                        'points_amount' => $index === 0 ? $price['points_amount'] : 0,
+                        'promo_code' => $price['promo']['code'] ?? null,
+                        'total_amount' => $price['total'],
                         'currency' => $roomType['currency'],
                         'status' => $status->value,
                         'payment_method' => $command->paymentMethod->value,
                         'payment_status' => 'unpaid',
                         'special_requests' => $command->specialRequests,
-                        'idempotency_key' => $command->idempotencyKey,
+                        'company_name' => $command->companyName,
+                        'company_vat' => $command->companyVat,
+                        'idempotency_key' => $index === 0 ? $command->idempotencyKey : $command->idempotencyKey . '-' . ($index + 1),
                         'expires_at' => $isOnline
                             ? $now->modify('+' . $this->holdMinutes() . ' minutes')->format('Y-m-d H:i:s')
                             : null,
@@ -96,27 +174,26 @@ final class BookingService
                         'updated_at' => $now->format('Y-m-d H:i:s'),
                     ]);
                     $this->bookings->lockNights($roomId, $bookingId, $command->stay);
+                    foreach ($price['extras'] as $line) {
+                        $this->db->insert('booking_extras', [
+                            'booking_id' => $bookingId,
+                            'extra_id' => $line['id'],
+                            'name' => $line['name'],
+                            'pricing' => $line['pricing'],
+                            'unit_price' => $line['unit_price'],
+                            'quantity' => $line['quantity'],
+                            'amount' => $line['amount'],
+                        ]);
+                    }
 
                     return $bookingId;
                 });
             } catch (PDOException $e) {
-                if (!Connection::isUniqueViolation($e)) {
+                if (!Connection::isUniqueViolation($e) || str_contains($e->getMessage(), 'uq_bookings_idempotency')) {
                     throw $e;
                 }
-                if (str_contains($e->getMessage(), 'uq_bookings_idempotency')) {
-                    // The same request won a race in another process.
-                    return $this->bookings->findByIdempotencyKey($command->userId, $command->idempotencyKey)
-                        ?? throw $e;
-                }
-                continue; // night taken (or reference collision): try the next candidate room
+                // night taken (or reference collision): try the next candidate room
             }
-
-            $this->events->dispatch(new BookingCreated($bookingId, $roomType['hotel_id'], $command->userId));
-            if ($status === BookingStatus::Confirmed) {
-                $this->events->dispatch(new BookingConfirmed($bookingId, $roomType['hotel_id'], $command->userId));
-            }
-
-            return $this->bookings->find($bookingId) ?? throw new \LogicException('Booking vanished after insert.');
         }
 
         throw new NoAvailability();

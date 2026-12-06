@@ -32,6 +32,29 @@ final class PdoBookingRepository
         return $this->one(self::SELECT . ' WHERE b.reference = ? AND b.user_id = ?', [$reference, $userId]);
     }
 
+    public function findByReference(string $reference): ?Booking
+    {
+        return $this->one(self::SELECT . ' WHERE b.reference = ?', [$reference]);
+    }
+
+    /** @return list<array{name: string, pricing: string, unit_price: int, quantity: int, amount: int}> */
+    public function extras(int $bookingId): array
+    {
+        return array_map(static fn (array $r) => [
+            'name' => (string) $r['name'],
+            'pricing' => (string) $r['pricing'],
+            'unit_price' => (int) $r['unit_price'],
+            'quantity' => (int) $r['quantity'],
+            'amount' => (int) $r['amount'],
+        ], $this->db->select('SELECT name, pricing, unit_price, quantity, amount FROM booking_extras WHERE booking_id = ? ORDER BY id', [$bookingId]));
+    }
+
+    /** @return list<Booking> */
+    public function group(string $groupReference): array
+    {
+        return $this->many(self::SELECT . ' WHERE b.group_reference = ? ORDER BY b.id', [$groupReference]);
+    }
+
     public function findForHotel(int $hotelId, int $id): ?Booking
     {
         return $this->one(self::SELECT . ' WHERE b.id = ? AND b.hotel_id = ?', [$id, $hotelId]);

@@ -35,6 +35,15 @@ final class Booking
         public readonly int $freeCancellationHours,
         public readonly string $checkInTime,
         public readonly DateTimeImmutable $createdAt,
+        public readonly int $roomAmount = 0,
+        public readonly int $extrasAmount = 0,
+        public readonly int $discountAmount = 0,
+        public readonly int $pointsRedeemed = 0,
+        public readonly int $pointsAmount = 0,
+        public readonly ?string $promoCode = null,
+        public readonly ?string $companyName = null,
+        public readonly ?string $companyVat = null,
+        public readonly ?string $groupReference = null,
     ) {
     }
 
@@ -68,7 +77,22 @@ final class Booking
             (int) $row['free_cancellation_hours'],
             substr((string) $row['check_in_time'], 0, 5),
             new DateTimeImmutable((string) $row['created_at']),
+            (int) ($row['room_amount'] ?? 0),
+            (int) ($row['extras_amount'] ?? 0),
+            (int) ($row['discount_amount'] ?? 0),
+            (int) ($row['points_redeemed'] ?? 0),
+            (int) ($row['points_amount'] ?? 0),
+            isset($row['promo_code']) ? (string) $row['promo_code'] : null,
+            isset($row['company_name']) ? (string) $row['company_name'] : null,
+            isset($row['company_vat']) ? (string) $row['company_vat'] : null,
+            isset($row['group_reference']) ? (string) $row['group_reference'] : null,
         );
+    }
+
+    /** Money actually paid or due (points are not money). */
+    public function amountInMoney(): int
+    {
+        return $this->totalAmount;
     }
 
     /** Last moment the guest may cancel online for free. */

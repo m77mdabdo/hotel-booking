@@ -17,4 +17,19 @@ final class BookingDetailsReader implements BookingDetails
     {
         return $this->bookings->find($bookingId);
     }
+
+    public function findByReference(string $reference): ?Booking
+    {
+        return $this->bookings->findByReference($reference);
+    }
+
+    public function extras(int $bookingId): array
+    {
+        return $this->bookings->extras($bookingId);
+    }
+
+    public function group(string $groupReference): array
+    {
+        return $this->bookings->group($groupReference);
+    }
 }
