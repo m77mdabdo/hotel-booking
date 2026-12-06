@@ -57,7 +57,7 @@ final class DemoCatalog
                 'The Red Sea coast north of Umluj is the kingdom\'s newest resort area: overwater villas, untouched reefs and seaplane transfers. Most resorts are all-villa and adults-friendly.',
                 'ساحل البحر الأحمر شمال أملج أحدث وجهة منتجعات في المملكة: فلل فوق الماء، وشعاب مرجانية بكر، وتنقّل بالطائرات المائية. معظم المنتجعات فلل خاصة.',
                 ['Umluj islands', 'Coral reef diving', 'Seaplane arrivals']],
-            ['tabuk', 'Tabuk', 'Tabuk Region', 28.3835, 36.5662, '1682687221080-5cb261c645cb',
+            ['tabuk', 'Tabuk', 'Tabuk Region', 28.3835, 36.5662, '1710379739424-b3b6994ed159',
                 'Mountains, NEOM and winter snow on Jabal Al-Lawz', 'الجبال ونيوم وثلوج جبل اللوز في الشتاء',
                 'Tabuk is the base for the far north-west: the coast of Gulf of Aqaba, the granite canyons of Wadi Disah and, in winter, snow on Jabal Al-Lawz.',
                 'تبوك قاعدة لاستكشاف الشمال الغربي: ساحل خليج العقبة، وأخاديد وادي الديسة، وثلوج جبل اللوز في الشتاء.',
@@ -233,7 +233,7 @@ final class DemoCatalog
                 [['Discover scuba dive', 'per_guest', 650]]),
 
             // Tabuk
-            self::h('Tabuk', 'Disah Canyon Camp', 'مخيم أخدود الديسة', 'Wadi Disah', 4, 27.6400, 36.4700, '1682687221080-5cb261c645cb',
+            self::h('Tabuk', 'Disah Canyon Camp', 'مخيم أخدود الديسة', 'Wadi Disah', 4, 27.6400, 36.4700, '1712277851184-fe23844036ab',
                 'Eco-camp in the granite canyons of Wadi Disah with palm springs and guided hikes.',
                 'مخيم بيئي في أخاديد الديسة الجرانيتية مع ينابيع النخيل وجولات مشي مرشدة.',
                 [$r('Canyon Tent', 'خيمة الأخدود', 2, '1 queen bed', 28, 'Canyon', 690, '1578683010236-d716f9a3f461', ['breakfast', 'parking'], 8, 'Tent with private bathroom facing the canyon walls.')],
