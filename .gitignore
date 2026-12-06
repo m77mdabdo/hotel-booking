@@ -1,0 +1,14 @@
+/vendor/
+/.env
+/storage/cache/*
+/storage/logs/*
+/storage/sessions/*
+!/storage/**/.gitkeep
+/public/uploads/*
+!/public/uploads/.gitkeep
+/.phpunit.cache/
+/.phpunit.result.cache
+/coverage/
+.DS_Store
+.idea/
+.vscode/

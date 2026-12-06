@@ -1,0 +1,51 @@
+-- bookings holds the commercial record; room_nights is the inventory lock (see docs/adr/002).
+
+CREATE TABLE bookings (
+    id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    reference       CHAR(10)        NOT NULL,
+    user_id         BIGINT UNSIGNED NOT NULL,
+    hotel_id        BIGINT UNSIGNED NOT NULL,
+    room_type_id    BIGINT UNSIGNED NOT NULL,
+    room_id         BIGINT UNSIGNED NOT NULL,
+    guest_name      VARCHAR(100)    NOT NULL,
+    guest_email     VARCHAR(190)    NOT NULL,
+    guest_phone     VARCHAR(30)     NOT NULL,
+    guests          TINYINT UNSIGNED NOT NULL,
+    check_in        DATE            NOT NULL,
+    check_out       DATE            NOT NULL,
+    nights          SMALLINT UNSIGNED NOT NULL,
+    nightly_rate    INT UNSIGNED    NOT NULL,
+    total_amount    INT UNSIGNED    NOT NULL,
+    currency        CHAR(3)         NOT NULL,
+    status          ENUM('pending', 'confirmed', 'checked_in', 'checked_out', 'cancelled', 'expired', 'no_show') NOT NULL,
+    payment_method  ENUM('pay_at_hotel', 'online') NOT NULL,
+    payment_status  ENUM('unpaid', 'paid', 'refunded') NOT NULL DEFAULT 'unpaid',
+    special_requests VARCHAR(500)   NULL,
+    idempotency_key VARCHAR(64)     NOT NULL,
+    expires_at      DATETIME        NULL,
+    cancelled_at    DATETIME        NULL,
+    created_at      DATETIME        NOT NULL,
+    updated_at      DATETIME        NOT NULL,
+    UNIQUE KEY uq_bookings_reference (reference),
+    UNIQUE KEY uq_bookings_idempotency (user_id, idempotency_key),
+    INDEX idx_bookings_user (user_id, id),
+    INDEX idx_bookings_hotel_checkin (hotel_id, check_in),
+    INDEX idx_bookings_hotel_checkout (hotel_id, check_out),
+    INDEX idx_bookings_hotel_status (hotel_id, status, id),
+    INDEX idx_bookings_expiry (status, expires_at),
+    CONSTRAINT fk_bookings_user FOREIGN KEY (user_id) REFERENCES users (id),
+    CONSTRAINT fk_bookings_hotel FOREIGN KEY (hotel_id) REFERENCES hotels (id),
+    CONSTRAINT fk_bookings_room_type FOREIGN KEY (room_type_id) REFERENCES room_types (id),
+    CONSTRAINT fk_bookings_room FOREIGN KEY (room_id) REFERENCES rooms (id),
+    CONSTRAINT chk_bookings_dates CHECK (check_out > check_in)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE room_nights (
+    room_id    BIGINT UNSIGNED NOT NULL,
+    night      DATE            NOT NULL,
+    booking_id BIGINT UNSIGNED NOT NULL,
+    PRIMARY KEY (room_id, night),
+    INDEX idx_room_nights_booking (booking_id),
+    CONSTRAINT fk_room_nights_room FOREIGN KEY (room_id) REFERENCES rooms (id),
+    CONSTRAINT fk_room_nights_booking FOREIGN KEY (booking_id) REFERENCES bookings (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
