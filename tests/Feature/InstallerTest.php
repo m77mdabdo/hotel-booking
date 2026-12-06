@@ -33,4 +33,25 @@ final class InstallerTest extends AppTestCase
 
         self::assertSame(404, $response->status());
     }
+
+    public function testInstallerAppliesPendingMigrationsOnAnInstalledSite(): void
+    {
+        $this->app->config()->set('app.env', 'local');
+        $this->factory->user();
+        $db = $this->app->container()->get(\App\Core\Database\Connection::class);
+        $db->pdo()->exec('DROP TABLE webhook_deliveries, hotel_webhooks');
+        $db->pdo()->exec("DELETE FROM migrations WHERE migration = '0009_create_hotel_webhooks_tables'");
+
+        $page = $this->get('/install');
+        self::assertSame(200, $page->status());
+        self::assertStringContainsString('1 update', $page->body());
+
+        $result = $this->post('/install', ['demo' => '1']);
+        self::assertSame(200, $result->status());
+        self::assertStringContainsString('1 migration(s) applied', $result->body());
+        self::assertSame(0, (int) $db->scalar('SELECT COUNT(*) FROM hotel_webhooks'));
+        self::assertSame(1, (int) $db->scalar('SELECT COUNT(*) FROM users'), 'demo data is never loaded into an installed site');
+
+        self::assertSame(404, $this->get('/install')->status());
+    }
 }

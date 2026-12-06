@@ -40,6 +40,18 @@ final class Migrator
         return $applied;
     }
 
+    /** @return list<string> Names of migrations not applied yet (empty if the table does not exist). */
+    public function pendingNames(): array
+    {
+        try {
+            $ran = array_column($this->db->select('SELECT migration FROM migrations'), 'migration');
+        } catch (\Throwable) {
+            $ran = [];
+        }
+
+        return array_keys($this->pending($ran));
+    }
+
     /** Drops every table — only for tests and `migrate:fresh` in local env. */
     public function dropAll(): void
     {

@@ -34,27 +34,32 @@ final class InstallController
     {
         $this->guard($request);
 
-        return Response::html($this->view->render('install', ['log' => null, 'error' => null]));
+        return Response::html($this->view->render('install', [
+            'log' => null,
+            'error' => null,
+            'updates' => $this->isInstalled() ? count($this->migrator->pendingNames()) : 0,
+        ]));
     }
 
     public function run(Request $request): Response
     {
         $this->guard($request);
         $log = [];
+        $installed = $this->isInstalled();
 
         try {
             $this->createDatabase();
             $log[] = 'Database "' . $this->config->get('database.database') . '" is ready.';
             $applied = $this->migrator->migrate();
             $log[] = count($applied) . ' migration(s) applied.';
-            if ($request->input('demo') === '1') {
+            if (!$installed && $request->input('demo') === '1') {
                 $log[] = $this->seeder->run();
             }
         } catch (Throwable $e) {
-            return Response::html($this->view->render('install', ['log' => $log, 'error' => $e->getMessage()]), 500);
+            return Response::html($this->view->render('install', ['log' => $log, 'error' => $e->getMessage(), 'updates' => 0]), 500);
         }
 
-        return Response::html($this->view->render('install', ['log' => $log, 'error' => null]));
+        return Response::html($this->view->render('install', ['log' => $log, 'error' => null, 'updates' => 0]));
     }
 
     private function guard(Request $request): void
@@ -62,7 +67,8 @@ final class InstallController
         $isLocal = $this->config->get('app.env') === 'local'
             && in_array($request->ip(), ['127.0.0.1', '::1'], true);
 
-        if (!$isLocal || $this->isInstalled()) {
+        // Open for a first install, or on an installed local site that has migrations to apply.
+        if (!$isLocal || ($this->isInstalled() && $this->migrator->pendingNames() === [])) {
             throw HttpException::notFound();
         }
     }
