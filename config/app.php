@@ -56,10 +56,13 @@ return [
 
     'payment' => [
         'sandbox_enabled' => (bool) Env::get('PAYMENT_SANDBOX_ENABLED', false) && Env::get('APP_ENV') !== 'production',
+        // Shared secret used to sign sandbox webhooks (any long random string).
+        'sandbox_webhook_secret' => (string) Env::get('PAYMENT_WEBHOOK_SECRET', 'local-sandbox-webhook-secret'),
         'paypal' => [
             'client_id' => (string) Env::get('PAYPAL_CLIENT_ID', ''),
             'client_secret' => (string) Env::get('PAYPAL_CLIENT_SECRET', ''),
             'mode' => (string) Env::get('PAYPAL_MODE', 'sandbox'),
+            'webhook_id' => (string) Env::get('PAYPAL_WEBHOOK_ID', ''),
         ],
     ],
 
@@ -70,6 +73,7 @@ return [
         App\Modules\Payment\PaymentModule::class,
         App\Modules\Notification\NotificationModule::class,
         App\Modules\Audit\AuditModule::class,
+        App\Modules\Integration\IntegrationModule::class,
         App\Modules\Admin\AdminModule::class,
         App\Modules\System\SystemModule::class,
     ],
