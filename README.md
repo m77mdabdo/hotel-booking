@@ -1,6 +1,7 @@
 # Nuzul — Multi-Hotel Booking Platform (native PHP)
 
 A hotel booking platform for many hotels at once: guests search and book rooms, each hotel runs its own back office, and a platform team approves hotels.
+The public site keeps the *Vacation Rental* template identity by Colorlib (credit in the footer), recoloured to a Najd clay palette.
 Built in **native PHP (8.1+) with no framework** as a **modular monolith** with clean module boundaries, a tested booking engine that cannot double-book, and a design that scales from one XAMPP machine to a load-balanced cluster.
 
 ![Hotel page](docs/screenshots/hotel.png)
@@ -10,6 +11,9 @@ Built in **native PHP (8.1+) with no framework** as a **modular monolith** with 
 - **No double booking, proven** — every room-night is a row with a primary key; 12 parallel processes racing for the last room → exactly one wins ([ADR-002](docs/adr/002-room-nights-inventory-lock.md), [evidence](docs/03-performance.md)).
 - **Multi-tenant back office** — owners, managers and receptionists per hotel with a role matrix; a manager of hotel A gets `404` on hotel B.
 - **Payments behind one interface** — pay at hotel, a local sandbox gateway, and PayPal Checkout (Orders v2) with server-side capture, idempotent return URL and automatic refunds.
+- **Signed payment webhooks** — `POST /webhooks/{provider}` verifies the signature (HMAC with timestamp for the sandbox, PayPal's verify API for PayPal), stores each event once (`UNIQUE(provider, event_id)`) and settles it on the queue, so a closed browser tab still confirms the booking.
+- **Outgoing webhooks for hotels** — each hotel can register up to 5 endpoints, pick events (`booking.created`, `confirmed`, `cancelled`, `checked_in`, `checked_out`), and receive `X-Nuzul-Signature` signed requests with retries, a delivery log, test pings and redelivery. URLs are checked against SSRF (public hosts only).
+- **In-app notifications** — a bell with live unread count for guests and hotel staff: new bookings, confirmations, cancellations, expiries, check-in/out, hotel approval and team changes.
 - **Built for scale** — stateless app (DB sessions), cache-aside with versioned invalidation, keyset pagination, no N+1, indexes checked by `EXPLAIN` in the test suite. 1.6M booked nights: availability p95 **3.5 ms**.
 - **Security by default** — CSRF on every write, strict CSP, escaped output, prepared statements only, rate-limited login, session fixation protection, open-redirect safe.
 - **Zero runtime dependencies** — copy the folder into `htdocs` and it runs.
@@ -22,8 +26,10 @@ Built in **native PHP (8.1+) with no framework** as a **modular monolith** with 
 | ![Home](docs/screenshots/home.png) | ![Hotel overview](docs/screenshots/hotel-overview.png) |
 | ![Search results](docs/screenshots/search.png) | ![Front desk](docs/screenshots/front-desk.png) |
 | ![Checkout](docs/screenshots/checkout.png) | ![Bookings](docs/screenshots/hotel-bookings.png) |
-| ![Sandbox payment](docs/screenshots/sandbox-payment.png) | ![Activity log](docs/screenshots/activity.png) |
-| ![Booking confirmation](docs/screenshots/booking.png) | ![Platform admin](docs/screenshots/admin.png) |
+| ![Booking confirmation](docs/screenshots/booking.png) | ![Integrations and webhooks](docs/screenshots/integrations.png) |
+| ![Notifications](docs/screenshots/notifications.png) | ![Activity log](docs/screenshots/activity.png) |
+| ![My bookings](docs/screenshots/my-bookings.png) | ![Platform admin](docs/screenshots/admin.png) |
+|  | ![Payment webhook events](docs/screenshots/admin-webhooks.png) |
 
 <p align="center"><img src="docs/screenshots/mobile-home.png" alt="Mobile home" width="300"></p>
 

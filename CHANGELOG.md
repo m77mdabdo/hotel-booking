@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.1.0] — 2026-12
+
+### Added
+- In-app notifications with an unread bell (polling JSON feed), a notifications page and mark-all-read.
+- Payment webhooks: `POST /webhooks/{provider}` with signature checks, de-duplication and queued processing; sandbox gateway sends signed `checkout.order.approved` events; PayPal webhook verification.
+- Outgoing hotel webhooks: endpoints per hotel with event filters, HMAC signatures, retries with backoff, delivery log, test ping and redelivery; SSRF guard on URLs.
+- Platform admin pages for payments and received webhook events (with retry for failed events).
+
+### Changed
+- Public pages and back office restored to the original Vacation Rental template identity, recoloured; Font Awesome served locally.
+- HTTP client moved to the core so payments and integrations share it.
+
 ## [2.0.0] — 2026-12
 
 Complete rebuild of the 2025 prototype as a multi-hotel platform. See `docs/02-roadmap.md` for the plan of each phase.

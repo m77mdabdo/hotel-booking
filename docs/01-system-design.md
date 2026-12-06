@@ -95,8 +95,9 @@ flowchart TB
       ID[Identity<br/>users, auth, roles]
       HT[Hotel<br/>hotels, room types, rooms,<br/>amenities, staff]
       BK[Booking<br/>availability, pricing,<br/>reservations, lifecycle]
-      PY[Payment<br/>gateways, payments]
-      NT[Notification<br/>emails via queue]
+      PY[Payment<br/>gateways, payments,<br/>inbound webhooks]
+      NT[Notification<br/>emails + in-app bell]
+      IN[Integration<br/>outgoing hotel webhooks]
       AD[Admin<br/>platform administration]
       AU[Audit<br/>audit trail]
     end
@@ -110,6 +111,8 @@ flowchart TB
     BK -- events --> AU
     PY -- PaymentCaptured event --> BK
     HT -- HotelStatusChanged --> AU
+    BK -- booking events --> IN
+    NT -->|HotelDirectory contract| HT
     Modules --> Core
 ```
 
@@ -334,6 +337,16 @@ stateDiagram-v2
 Transitions are enforced in one place, `BookingStatus::canTransitionTo()`, and cancelled/expired bookings free their nights.
 
 ---
+
+## 6.2 Webhooks
+
+**Inbound (payment providers).** `POST /webhooks/{provider}` reads the raw body, asks the gateway to verify it (sandbox: `X-Sandbox-Signature: t=…,v1=HMAC-SHA256(secret, t.body)` with a 5-minute tolerance; PayPal: the `verify-webhook-signature` API with `PAYPAL_WEBHOOK_ID`), then inserts into `webhook_events`. `UNIQUE(provider, event_id)` makes provider retries harmless: a duplicate returns `200` and does nothing. Processing runs on the queue (`ProcessWebhookEvent`): an approved order is captured, a completed capture settles the payment, a refund marks it refunded. Settlement locks the payment row, so the browser return and the webhook can arrive together and the booking is confirmed once.
+
+**Outgoing (hotel endpoints).** Hotels register up to 5 HTTPS endpoints and choose events. Each booking event creates a `webhook_deliveries` row and a `DeliverWebhook` job. Requests carry `X-Nuzul-Event`, `X-Nuzul-Delivery` and `X-Nuzul-Signature: t=…,v1=HMAC-SHA256(secret, t.body)`. Non-2xx answers are retried with backoff and marked `failed` after the last attempt. The URL guard allows only public hosts (no private, loopback or link-local IPs, no credentials in the URL) and is checked again at send time against DNS rebinding.
+
+## 6.3 Notifications
+
+Listeners turn domain events into `notifications` rows for the guest and the hotel team (the user who caused the event is not notified). The navbar bell polls `/notifications/feed` (JSON, user-scoped) and renders with `textContent` only.
 
 ## 7. Multi-tenancy and authorization
 
