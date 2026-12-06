@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\Core\Database\Connection;
+use App\Modules\Billing\Application\InvoiceService;
+use App\Modules\Billing\Application\ZatcaQr;
+use App\Modules\Booking\Application\BookingService;
+use App\Modules\Booking\Domain\Booking;
+use App\Modules\Booking\Domain\BookingStatus;
+use App\Modules\Hotel\Domain\Hotel;
+use App\Modules\Review\Application\ReviewService;
+use App\Core\Validation\ValidationException;
+use Tests\Support\AppTestCase;
+
+final class ReviewsAndInvoicesTest extends AppTestCase
+{
+    private Hotel $hotel;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->hotel = $this->factory->hotel();
+        $this->db()->execute("UPDATE hotels SET legal_name = 'Najd Hospitality Co.', vat_number = '310123456700003' WHERE id = ?", [$this->hotel->id]);
+    }
+
+    public function testOnlyACompletedStayCanBeReviewedAndOnlyOnce(): void
+    {
+        $guest = $this->factory->user();
+        $booking = $this->factory->reserve($guest, $this->factory->roomType($this->hotel), '2026-03-10', '2026-03-12');
+        $reviews = $this->app->container()->get(ReviewService::class);
+
+        self::assertFalse($reviews->canReview($booking, $guest->id), 'not before the stay');
+        $done = $this->checkOut($booking);
+        self::assertFalse($reviews->canReview($done, $this->factory->user()->id), 'not someone else');
+        self::assertTrue($reviews->canReview($done, $guest->id));
+
+        $reviews->submit($done, $guest->id, ['rating' => 4, 'cleanliness' => 5, 'service' => 4, 'location' => 5, 'value' => 3, 'title' => 'Quiet and central', 'body' => 'Easy check-in, spotless room and a short walk to the metro.']);
+        $this->expectException(ValidationException::class);
+        $reviews->submit($done, $guest->id, ['rating' => 1, 'cleanliness' => 1, 'service' => 1, 'location' => 1, 'value' => 1, 'title' => 'Again', 'body' => 'A second review must not be possible.']);
+    }
+
+    public function testHotelAverageFollowsVisibleReviews(): void
+    {
+        $reviews = $this->app->container()->get(ReviewService::class);
+        $ids = [];
+        foreach ([5, 3] as $rating) {
+            $guest = $this->factory->user();
+            $done = $this->checkOut($this->factory->reserve($guest, $this->factory->roomType($this->hotel), '2026-03-10', '2026-03-11'));
+            $ids[] = $reviews->submit($done, $guest->id, ['rating' => $rating, 'cleanliness' => $rating, 'service' => $rating, 'location' => $rating, 'value' => $rating, 'title' => 'Stay', 'body' => 'Twenty characters or more of honest feedback.']);
+        }
+        self::assertSame(['4.00', 2], $this->rating());
+
+        $reviews->setHidden($ids[1], true);
+        self::assertSame(['5.00', 1], $this->rating(), 'a hidden review leaves the average');
+        self::assertSame(5.0, $reviews->summary($this->hotel->id)['rating']);
+    }
+
+    public function testCheckOutIssuesOneNumberedVatInvoiceAndCancellingAPaidOneGivesACreditNote(): void
+    {
+        $guest = $this->factory->user();
+        $done = $this->checkOut($this->factory->reserve($guest, $this->factory->roomType($this->hotel, priceSar: 575), '2026-03-10', '2026-03-12'));
+        $invoices = $this->app->container()->get(InvoiceService::class);
+        $invoice = $invoices->forBooking($done->id)[0];
+
+        self::assertSame('INV-' . $this->hotel->id . '-000001', $invoice['number']);
+        self::assertSame(115000, (int) $invoice['total']);
+        self::assertSame(15000, (int) $invoice['vat'], 'prices include 15% VAT');
+        self::assertSame(100000, (int) $invoice['subtotal']);
+        self::assertSame('Najd Hospitality Co.', $invoice['seller_name']);
+        self::assertSame($invoice['id'], $invoices->issueFor($done->id), 'issuing twice returns the same invoice');
+
+        $qr = ZatcaQr::decode((string) $invoice['qr']);
+        self::assertSame(['Najd Hospitality Co.', '310123456700003', '1150.00', '150.00'], [$qr[1], $qr[2], $qr[4], $qr[5]]);
+        self::assertMatchesRegularExpression('/^2026-03-10T10:00:00\+03:00$/', $qr[3]);
+    }
+
+    public function testCreditNoteOnlyForInvoicedBookings(): void
+    {
+        $invoices = $this->app->container()->get(InvoiceService::class);
+        $booking = $this->factory->reserve($this->factory->user(), $this->factory->roomType($this->hotel), '2026-03-20', '2026-03-22');
+        self::assertNull($invoices->creditFor($booking->id), 'nothing to credit before an invoice');
+
+        $invoices->issueFor($booking->id);
+        $creditId = $invoices->creditFor($booking->id);
+        self::assertSame('CN-' . $this->hotel->id . '-000002', $invoices->find((int) $creditId)['number'], 'one gap-free sequence per hotel');
+    }
+
+    private function checkOut(Booking $booking): Booking
+    {
+        $service = $this->app->container()->get(BookingService::class);
+        $service->transitionByStaff($booking->hotelId, $booking->id, BookingStatus::CheckedIn, 1);
+
+        return $service->transitionByStaff($booking->hotelId, $booking->id, BookingStatus::CheckedOut, 1);
+    }
+
+    /** @return array{0: ?string, 1: int} */
+    private function rating(): array
+    {
+        $row = $this->db()->selectOne('SELECT rating_avg, rating_count FROM hotels WHERE id = ?', [$this->hotel->id]);
+
+        return [$row['rating_avg'], (int) $row['rating_count']];
+    }
+
+    private function db(): Connection
+    {
+        return $this->app->container()->get(Connection::class);
+    }
+}
