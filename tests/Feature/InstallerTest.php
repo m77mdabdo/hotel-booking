@@ -54,4 +54,19 @@ final class InstallerTest extends AppTestCase
 
         self::assertSame(404, $this->get('/install')->status());
     }
+
+    public function testInstallerOpensForASignedInUserWhenTheSchemaIsBehindTheCode(): void
+    {
+        $this->app->config()->set('app.env', 'local');
+        $this->factory->user('owner@example.test');
+        $this->actingAs('owner@example.test');
+        $db = $this->app->container()->get(\App\Core\Database\Connection::class);
+        $db->pdo()->exec('ALTER TABLE users DROP COLUMN locale');
+        $db->pdo()->exec('ALTER TABLE notifications DROP COLUMN params');
+        $db->pdo()->exec("DELETE FROM migrations WHERE migration = '0010_add_locale_columns'");
+
+        self::assertSame(200, $this->get('/install')->status());
+        self::assertStringContainsString('1 migration(s) applied', $this->post('/install')->body());
+        self::assertSame(200, $this->get('/')->status(), 'the site works again after the update');
+    }
 }

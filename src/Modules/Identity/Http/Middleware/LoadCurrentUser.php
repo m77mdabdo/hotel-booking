@@ -19,7 +19,9 @@ final class LoadCurrentUser implements Middleware
 
     public function process(Request $request, callable $next): Response
     {
-        $user = $this->auth->user();
+        // The installer must open even when the code is newer than the database schema
+        // (reading the signed-in user could hit a column a pending migration adds).
+        $user = $request->path() === '/install' ? null : $this->auth->user();
         $request->setAttribute('user', $user);
         $this->view->share('currentUser', $user);
         $this->view->share('currentPath', $request->path());
