@@ -77,7 +77,7 @@ final class PdoHotelRepository
         $ids = array_keys($pricesById);
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
         $rows = $this->db->select(
-            "SELECT id, name, slug, city, star_rating, cover_image, currency, description
+            "SELECT id, name, slug, city, star_rating, cover_image, currency, description, rating_avg, rating_count
              FROM hotels WHERE id IN ({$placeholders})",
             $ids,
             true,
@@ -95,6 +95,8 @@ final class PdoHotelRepository
                 (string) $row['currency'],
                 $pricesById[(int) $row['id']],
                 mb_strimwidth(strip_tags((string) $row['description']), 0, 140, '…'),
+                $row['rating_avg'] !== null ? (float) $row['rating_avg'] : null,
+                (int) $row['rating_count'],
             );
         }
 
@@ -166,7 +168,7 @@ final class PdoHotelRepository
     private function columns(array $data): array
     {
         $allowed = ['name', 'city', 'country', 'address', 'description', 'star_rating', 'cover_image', 'phone', 'email',
-            'check_in_time', 'check_out_time', 'free_cancellation_hours'];
+            'check_in_time', 'check_out_time', 'free_cancellation_hours', 'legal_name', 'vat_number'];
 
         return array_intersect_key($data, array_flip($allowed));
     }

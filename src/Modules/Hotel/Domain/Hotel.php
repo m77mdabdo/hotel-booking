@@ -24,6 +24,10 @@ final class Hotel
         public readonly string $currency,
         public readonly int $freeCancellationHours,
         public readonly HotelStatus $status,
+        public readonly ?string $legalName = null,
+        public readonly ?string $vatNumber = null,
+        public readonly ?float $rating = null,
+        public readonly int $reviewCount = 0,
     ) {
     }
 
@@ -48,6 +52,10 @@ final class Hotel
             (string) $row['currency'],
             (int) $row['free_cancellation_hours'],
             HotelStatus::from((string) $row['status']),
+            isset($row['legal_name']) ? (string) $row['legal_name'] : null,
+            isset($row['vat_number']) ? (string) $row['vat_number'] : null,
+            isset($row['rating_avg']) ? (float) $row['rating_avg'] : null,
+            (int) ($row['rating_count'] ?? 0),
         );
     }
 

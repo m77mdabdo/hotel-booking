@@ -29,6 +29,8 @@ final class ManageHotelController
         'star_rating' => 'required|integer|between:1,5',
         'phone' => 'nullable|string|regex:/^\+?[0-9 ]{7,20}$/',
         'email' => 'nullable|email|max:190',
+        'legal_name' => 'nullable|string|max:150',
+        'vat_number' => ['nullable', 'string', 'regex:/^3[0-9]{13}3$/'],
         'check_in_time' => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
         'check_out_time' => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
         'free_cancellation_hours' => 'required|integer|between:0,720',

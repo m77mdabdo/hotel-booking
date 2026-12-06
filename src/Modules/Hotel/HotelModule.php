@@ -24,6 +24,7 @@ use App\Modules\Hotel\Events\HotelInventoryChanged;
 use App\Modules\Hotel\Events\HotelStatusChanged;
 use App\Modules\Hotel\Http\HomeController;
 use App\Modules\Hotel\Http\HotelController;
+use App\Modules\Hotel\Http\ManageExtrasController;
 use App\Modules\Hotel\Http\ManageHotelController;
 use App\Modules\Hotel\Http\ManageRoomController;
 use App\Modules\Hotel\Http\ManageRoomTypeController;
@@ -37,6 +38,7 @@ final class HotelModule implements Module
     {
         $container->bind(HotelAccess::class, HotelAccessService::class);
         $container->bind(HotelCatalog::class, CatalogService::class);
+        $container->bind(\App\Modules\Hotel\Contracts\ExtrasCatalog::class, \App\Modules\Hotel\Application\ExtrasService::class);
         $container->bind(HotelAdministration::class, HotelAdministrationService::class);
         $container->bind(HotelDirectory::class, HotelDirectoryService::class);
         $container->set(ImageStorage::class, fn (Container $c) => new ImageStorage($c->get(Application::class)->basePath('public')));
@@ -69,6 +71,11 @@ final class HotelModule implements Module
             $r->get('/hotels/{hotel}/rooms', [ManageRoomController::class, 'index'], 'manage.rooms.index')->middleware($can(StaffRole::VIEW));
             $r->post('/hotels/{hotel}/rooms', [ManageRoomController::class, 'store'], 'manage.rooms.store')->middleware($can(StaffRole::MANAGE_INVENTORY));
             $r->put('/hotels/{hotel}/rooms/{room}/status', [ManageRoomController::class, 'updateStatus'], 'manage.rooms.status')->middleware($can(StaffRole::OPERATE_BOOKINGS));
+
+            $r->get('/hotels/{hotel}/extras', [ManageExtrasController::class, 'index'], 'manage.extras')->middleware($can(StaffRole::VIEW));
+            $r->post('/hotels/{hotel}/extras', [ManageExtrasController::class, 'store'], 'manage.extras.store')->middleware($can(StaffRole::MANAGE_INVENTORY));
+            $r->post('/hotels/{hotel}/extras/{id}/toggle', [ManageExtrasController::class, 'toggle'], 'manage.extras.toggle')->middleware($can(StaffRole::MANAGE_INVENTORY));
+            $r->delete('/hotels/{hotel}/extras/{id}', [ManageExtrasController::class, 'destroy'], 'manage.extras.destroy')->middleware($can(StaffRole::MANAGE_INVENTORY));
 
             $r->get('/hotels/{hotel}/staff', [ManageStaffController::class, 'index'], 'manage.staff.index')->middleware($can(StaffRole::MANAGE_STAFF));
             $r->post('/hotels/{hotel}/staff', [ManageStaffController::class, 'store'], 'manage.staff.store')->middleware($can(StaffRole::MANAGE_STAFF));

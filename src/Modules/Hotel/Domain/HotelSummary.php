@@ -17,6 +17,8 @@ final class HotelSummary
         public readonly string $currency,
         public readonly ?int $priceFrom,
         public readonly string $excerpt,
+        public readonly ?float $rating = null,
+        public readonly int $reviewCount = 0,
     ) {
     }
 }
