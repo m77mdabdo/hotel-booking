@@ -1,7 +1,7 @@
 # Nuzul — Multi-Hotel Booking Platform (native PHP)
 
 A hotel booking platform for many hotels at once: guests search and book rooms, each hotel runs its own back office, and a platform team approves hotels.
-The public site keeps the *Vacation Rental* template identity by Colorlib (credit in the footer), recoloured to a Najd clay palette.
+The public site keeps the *Vacation Rental* template identity by Colorlib (credit in the footer), recoloured to a Red Sea teal and gold palette.
 Built in **native PHP (8.1+) with no framework** as a **modular monolith** with clean module boundaries, a tested booking engine that cannot double-book, and a design that scales from one XAMPP machine to a load-balanced cluster.
 
 ![Hotel page](docs/screenshots/hotel.png)
@@ -14,6 +14,12 @@ Built in **native PHP (8.1+) with no framework** as a **modular monolith** with 
 - **Signed payment webhooks** — `POST /webhooks/{provider}` verifies the signature (HMAC with timestamp for the sandbox, PayPal's verify API for PayPal), stores each event once (`UNIQUE(provider, event_id)`) and settles it on the queue, so a closed browser tab still confirms the booking.
 - **Outgoing webhooks for hotels** — each hotel can register up to 5 endpoints, pick events (`booking.created`, `confirmed`, `cancelled`, `checked_in`, `checked_out`), and receive `X-Nuzul-Signature` signed requests with retries, a delivery log, test pings and redelivery. URLs are checked against SSRF (public hosts only).
 - **Arabic and English** — every page, email, notification and validation message in both languages, with a full right-to-left layout for Arabic (Tajawal / El Messiri), Arabic plural rules, Arabic month names and SAR formatting. Visitors switch from the navbar; the choice is remembered, and emails go out in each guest's own language.
+- **Destinations and a hotel map** — nine destinations from Riyadh to the Red Sea islands; an interactive map (Leaflet + OpenStreetMap) where a click on a city lists its hotels and filters them by class, from 1 to 7 stars.
+- **Offers, promo codes and loyalty points** — platform-wide and per-hotel codes (percent or fixed, caps, minimum nights, dates, use limits) checked under a row lock; Nuzul points earned on every completed stay (1 point per SAR 1) and spent at checkout (100 points = SAR 5, up to half the booking).
+- **Add-on services** — airport transfers, breakfast, late check-out and more, priced per stay, per night or per guest, picked at checkout and shown on the invoice.
+- **Verified guest reviews** — only the guest who completed the stay can review it, once, within 90 days; aspect scores, public hotel replies and platform moderation keep the hotel average honest.
+- **VAT invoices** — 15% VAT-inclusive tax invoices with gap-free numbering per hotel, the ZATCA phase-1 QR code, credit notes on cancellation and a printable A4 layout.
+- **Company bookings** — up to five rooms in one all-or-nothing booking, invoiced to a company name and VAT number.
 - **In-app notifications** — a bell with live unread count for guests and hotel staff: new bookings, confirmations, cancellations, expiries, check-in/out, hotel approval and team changes.
 - **Built for scale** — stateless app (DB sessions), cache-aside with versioned invalidation, keyset pagination, no N+1, indexes checked by `EXPLAIN` in the test suite. 1.6M booked nights: availability p95 **3.5 ms**.
 - **Security by default** — CSRF on every write, strict CSP, escaped output, prepared statements only, rate-limited login, session fixation protection, open-redirect safe.
@@ -33,6 +39,16 @@ Built in **native PHP (8.1+) with no framework** as a **modular monolith** with 
 |  | ![Payment webhook events](docs/screenshots/admin-webhooks.png) |
 
 <p align="center"><img src="docs/screenshots/mobile-home.png" alt="Mobile home" width="300"></p>
+
+### Destinations, map and offers (Arabic, real photos)
+
+| | |
+|---|---|
+| ![Home](docs/screenshots/v23-ar-home.jpg) | ![Destinations](docs/screenshots/v23-ar-destinations.jpg) |
+| ![Hotel map filtered by city](docs/screenshots/v23-ar-map.jpg) | ![Hotel page](docs/screenshots/v23-ar-hotel.jpg) |
+| ![Offers](docs/screenshots/v23-ar-offers.jpg) | |
+
+Photos are loaded from Unsplash (free licence). Hotel names, guests and reviews in the demo data are fictional.
 
 ### Arabic (RTL)
 

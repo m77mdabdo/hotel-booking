@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.3.0] — 2026-12
+
+### Added
+- Destinations (9) with pages, highlights and city maps; an interactive hotel map with city selection and a 1–7 star class filter (`/map`, `/map/{slug}/hotels`).
+- Star scale widened to 1–7 (6 and 7 are marketing tiers for palaces and island resorts).
+- Promo codes (platform and hotel), loyalty points, add-on services and company bookings of up to 5 rooms at checkout, with a live price quote.
+- Verified guest reviews with aspect scores, hotel replies and admin moderation.
+- VAT tax invoices with per-hotel gap-free numbers, ZATCA QR code, credit notes and a printable layout.
+- Pages: offers, about, help centre, contact (with an admin inbox) and demo terms / privacy.
+- Demo data: 27 fictional hotels across 9 destinations with Arabic names, coordinates, photos, stays, reviews and invoices.
+- Migrations 0011–0013.
+
+### Changed
+- New home page (hero slideshow, destination mosaic, map preview, hotel classes, offers, reviews) and a Red Sea teal / gold palette with Marcellus headings.
+- Hotel page: availability box in the sidebar, guest reviews, score card, extras and location map.
+
 ## [2.2.0] — 2026-12
 
 ### Added

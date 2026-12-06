@@ -354,6 +354,16 @@ Listeners turn domain events into `notifications` rows for the guest and the hot
 
 Text that outlives the request is stored language-neutral: notifications keep an English template plus JSON parameters (dates and money as values, not formatted strings) and are rendered when read; emails are rendered inside `Translator::inLocale()` with the guest's `users.locale`. A test fails if any view string lacks an Arabic line.
 
+## 6.5 Commerce, reviews and invoices (v2.3)
+
+- **Pricing at checkout** (`CheckoutPricing`): room nights × rooms + add-on services (per stay / night / guest / guest-night) − promo discount − points. The same function feeds the live quote (`GET /book/{roomType}/quote`) and the booking, so the price shown is the price stored.
+- **Promo codes**: validated, then redeemed inside the booking transaction with `SELECT … FOR UPDATE` on the code row, so the last use of a limited code goes to exactly one booking. Cancelling returns the use.
+- **Points**: a ledger (`loyalty_transactions`) plus a balance row. Earned on check-out (`UNIQUE(booking_id, type)` makes it idempotent), refunded on cancellation.
+- **Company bookings**: several identical rooms share a `group_reference`; each room is inserted under a savepoint and the whole group rolls back if one room is gone.
+- **Reviews**: only `checked_out` stays of the same guest, within 90 days, one per booking. `hotels.rating_avg / rating_count` are recomputed from visible reviews.
+- **Invoices**: issued by an event listener on payment confirmation or check-out; numbers come from `invoice_sequences` locked `FOR UPDATE` (gap-free per hotel); the ZATCA phase-1 QR is a base64 TLV of seller, VAT number, time, total and VAT.
+- **Destinations and map**: `destinations` rows are cached raw and localized per request; the map loads hotels of one city as JSON filtered by star class.
+
 ## 7. Multi-tenancy and authorization
 
 * A **hotel is a tenant**. Staff membership is `hotel_staff(hotel_id, user_id, role)`.
