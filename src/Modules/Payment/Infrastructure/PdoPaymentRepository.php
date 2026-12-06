@@ -41,6 +41,28 @@ final class PdoPaymentRepository
         return $this->db->selectOne("SELECT * FROM payments WHERE booking_id = ? AND status = 'captured' ORDER BY id DESC LIMIT 1", [$bookingId]);
     }
 
+    /** @return array<string, mixed>|null */
+    public function findByCaptureRef(string $provider, string $captureRef): ?array
+    {
+        return $this->db->selectOne('SELECT * FROM payments WHERE provider = ? AND capture_ref = ?', [$provider, $captureRef]);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function forBooking(int $bookingId): array
+    {
+        return $this->db->select('SELECT provider, provider_ref, amount, currency, status, created_at, updated_at FROM payments WHERE booking_id = ? ORDER BY id', [$bookingId]);
+    }
+
+    /** @return list<array<string, mixed>> newest first */
+    public function recent(?int $beforeId, int $limit): array
+    {
+        return $this->db->select(
+            'SELECT p.*, b.reference, b.hotel_id FROM payments p JOIN bookings b ON b.id = p.booking_id'
+            . ($beforeId !== null ? ' WHERE p.id < ?' : '') . ' ORDER BY p.id DESC LIMIT ?',
+            $beforeId !== null ? [$beforeId, $limit] : [$limit],
+        );
+    }
+
     public function markCaptured(int $id, string $captureRef): void
     {
         $this->db->execute("UPDATE payments SET status = 'captured', capture_ref = ?, updated_at = ? WHERE id = ?", [$captureRef, $this->now(), $id]);

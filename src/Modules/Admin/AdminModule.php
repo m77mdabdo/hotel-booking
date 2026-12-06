@@ -26,6 +26,9 @@ final class AdminModule implements Module
             $r->put('/hotels/{hotel}/status', [AdminController::class, 'updateHotelStatus'], 'admin.hotels.status');
             $r->get('/users', [AdminController::class, 'users'], 'admin.users');
             $r->put('/users/{user}/status', [AdminController::class, 'updateUserStatus'], 'admin.users.status');
+            $r->get('/payments', [AdminController::class, 'payments'], 'admin.payments');
+            $r->get('/webhooks', [AdminController::class, 'webhooks'], 'admin.webhooks');
+            $r->post('/webhooks/{id}/retry', [AdminController::class, 'retryWebhook'], 'admin.webhooks.retry');
         });
     }
 

@@ -16,9 +16,13 @@ use App\Modules\Identity\Http\Middleware\Authenticate;
 use App\Modules\Payment\Application\GatewayRegistry;
 use App\Modules\Payment\Application\RefundCancelledBooking;
 use App\Modules\Payment\Contracts\PaymentOptions;
+use App\Modules\Payment\Contracts\PaymentAdministration;
+use App\Modules\Payment\Application\PaymentAdministrationService;
 use App\Modules\Payment\Http\PaymentController;
-use App\Modules\Payment\Infrastructure\CurlHttpClient;
-use App\Modules\Payment\Infrastructure\HttpClient;
+use App\Modules\Payment\Http\WebhookController;
+use App\Core\Support\Clock;
+use App\Core\Http\Client\CurlHttpClient;
+use App\Core\Http\Client\HttpClient;
 use App\Modules\Payment\Infrastructure\PayPalGateway;
 use App\Modules\Payment\Infrastructure\SandboxGateway;
 
@@ -32,6 +36,8 @@ final class PaymentModule implements Module
             $c->get(Cache::class),
             $c->get(UrlGenerator::class),
             (bool) $c->get(Config::class)->get('payment.sandbox_enabled'),
+            (string) $c->get(Config::class)->get('payment.sandbox_webhook_secret'),
+            $c->get(Clock::class),
         ));
 
         $container->set(PayPalGateway::class, function (Container $c): PayPalGateway {
@@ -42,6 +48,7 @@ final class PaymentModule implements Module
                 (string) $config->get('payment.paypal.client_id'),
                 (string) $config->get('payment.paypal.client_secret'),
                 (string) $config->get('payment.paypal.mode', 'sandbox'),
+                (string) $config->get('payment.paypal.webhook_id'),
             );
         });
 
@@ -51,10 +58,14 @@ final class PaymentModule implements Module
             $c->get(SandboxGateway::class),
         ]));
         $container->set(PaymentOptions::class, fn (Container $c) => $c->get(GatewayRegistry::class));
+        $container->bind(PaymentAdministration::class, PaymentAdministrationService::class);
     }
 
     public function routes(Router $router): void
     {
+        $router->post('/webhooks/{provider}', [WebhookController::class, 'receive'], 'webhooks.receive')
+            ->middleware(\App\Core\Http\Middleware\Throttle::class . ':webhooks,120,60');
+
         $router->group('', [Authenticate::class], function (Router $r): void {
             $r->get('/bookings/{reference}/pay', [PaymentController::class, 'start'], 'payments.start');
             $r->post('/bookings/{reference}/pay', [PaymentController::class, 'pay'], 'payments.pay');

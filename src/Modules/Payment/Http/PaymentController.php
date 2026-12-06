@@ -17,6 +17,8 @@ use App\Modules\Payment\Application\GatewayRegistry;
 use App\Modules\Payment\Application\PaymentFailed;
 use App\Modules\Payment\Application\PaymentService;
 use App\Modules\Payment\Infrastructure\SandboxGateway;
+use App\Modules\Payment\Jobs\SendSandboxWebhook;
+use App\Core\Queue\Queue;
 
 final class PaymentController
 {
@@ -30,6 +32,7 @@ final class PaymentController
         private readonly View $view,
         private readonly SandboxGateway $sandbox,
         private readonly Config $config,
+        private readonly Queue $queue,
     ) {
     }
 
@@ -104,9 +107,15 @@ final class PaymentController
         if (!$this->sandbox->isEnabled()) {
             throw HttpException::notFound();
         }
-        $target = $this->sandbox->decide($ref, $request->string('decision') === 'approve');
+        $approved = $request->string('decision') === 'approve';
+        $target = $this->sandbox->decide($ref, $approved);
         if ($target === null) {
             throw HttpException::notFound();
+        }
+        if ($approved) {
+            // Like a real provider, the sandbox also notifies the platform by webhook, so the
+            // booking is confirmed even if the guest closes the tab before being redirected.
+            $this->queue->push(new SendSandboxWebhook($ref), 'webhooks');
         }
 
         return Response::redirect($target);
