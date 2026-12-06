@@ -50,6 +50,18 @@ final class DestinationDirectory
         return null;
     }
 
+    /** @return array<string, mixed>|null the destination a hotel's city belongs to */
+    public function forCity(string $city): ?array
+    {
+        foreach ($this->all() as $destination) {
+            if (strcasecmp($destination['name'], $city) === 0) {
+                return $destination;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Live hotels of a destination, best first (stars, then guest rating).
      *

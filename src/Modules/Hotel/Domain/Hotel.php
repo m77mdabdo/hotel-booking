@@ -33,6 +33,10 @@ final class Hotel
         public readonly ?string $district = null,
         public readonly ?float $latitude = null,
         public readonly ?float $longitude = null,
+        /** @var list<string> */
+        public readonly array $gallery = [],
+        /** @var list<array{icon: string, title: string, title_ar: ?string, text: string, text_ar: ?string}> */
+        public readonly array $highlights = [],
     ) {
     }
 
@@ -66,7 +70,50 @@ final class Hotel
             isset($row['district']) && $row['district'] !== '' ? (string) $row['district'] : null,
             isset($row['latitude']) ? (float) $row['latitude'] : null,
             isset($row['longitude']) ? (float) $row['longitude'] : null,
+            self::jsonList($row['gallery'] ?? null, static fn ($v) => is_string($v) && $v !== '' ? $v : null),
+            self::jsonList($row['highlights'] ?? null, static fn ($v) => is_array($v) && isset($v['title'], $v['text']) ? [
+                'icon' => (string) ($v['icon'] ?? 'star'),
+                'title' => (string) $v['title'], 'title_ar' => isset($v['title_ar']) && $v['title_ar'] !== '' ? (string) $v['title_ar'] : null,
+                'text' => (string) $v['text'], 'text_ar' => isset($v['text_ar']) && $v['text_ar'] !== '' ? (string) $v['text_ar'] : null,
+            ] : null),
         );
+    }
+
+    /**
+     * Cover first, then the gallery, without duplicates.
+     *
+     * @return list<string>
+     */
+    public function photos(): array
+    {
+        return array_values(array_unique(array_filter([$this->coverImage, ...$this->gallery])));
+    }
+
+    /** @return list<array{icon: string, title: string, text: string}> highlights in the reader's language */
+    public function displayHighlights(): array
+    {
+        $arabic = locale() === 'ar';
+
+        return array_map(static fn (array $h) => [
+            'icon' => $h['icon'],
+            'title' => $arabic && $h['title_ar'] !== null ? $h['title_ar'] : $h['title'],
+            'text' => $arabic && $h['text_ar'] !== null ? $h['text_ar'] : $h['text'],
+        ], $this->highlights);
+    }
+
+    /**
+     * @template T
+     * @param callable(mixed): (T|null) $map
+     * @return list<T>
+     */
+    private static function jsonList(mixed $json, callable $map): array
+    {
+        $list = is_string($json) ? json_decode($json, true) : null;
+        if (!is_array($list)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map($map, $list), static fn ($v) => $v !== null));
     }
 
     /** Name in the reader's language (Arabic when the hotel provided one). */

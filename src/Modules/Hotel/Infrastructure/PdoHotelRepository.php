@@ -106,6 +106,32 @@ final class PdoHotelRepository
         return array_values(array_filter(array_map(static fn (int $id) => $byId[$id] ?? null, $ids)));
     }
 
+    /**
+     * Hotels to suggest next to one hotel: others in the same city closest in class,
+     * and the best-rated hotels of the same class in other cities.
+     *
+     * @return array{nearby: list<HotelSummary>, elsewhere: list<HotelSummary>}
+     */
+    public function recommendationsFor(Hotel $hotel, int $limit = 3): array
+    {
+        $price = '(SELECT MIN(rt.base_price) FROM room_types rt WHERE rt.hotel_id = h.id AND rt.is_active = 1)';
+        $nearby = $this->db->select(
+            "SELECT h.id, {$price} AS price_from FROM hotels h
+             WHERE h.status = 'active' AND h.city = ? AND h.id <> ?
+             ORDER BY ABS(CAST(h.star_rating AS SIGNED) - ?), h.rating_avg IS NULL, h.rating_avg DESC, h.id LIMIT ?",
+            [$hotel->city, $hotel->id, $hotel->starRating, $limit],
+        );
+        $elsewhere = $this->db->select(
+            "SELECT h.id, {$price} AS price_from FROM hotels h
+             WHERE h.status = 'active' AND h.city <> ? AND h.star_rating BETWEEN ? AND ?
+             ORDER BY h.rating_avg IS NULL, h.rating_avg DESC, ABS(CAST(h.star_rating AS SIGNED) - ?), h.id LIMIT ?",
+            [$hotel->city, $hotel->starRating - 1, $hotel->starRating + 1, $hotel->starRating, $limit],
+        );
+        $prices = static fn (array $rows) => array_column(array_map(static fn (array $r) => [(int) $r['id'], $r['price_from'] !== null ? (int) $r['price_from'] : null], $rows), 1, 0);
+
+        return ['nearby' => $this->summaries($prices($nearby)), 'elsewhere' => $this->summaries($prices($elsewhere))];
+    }
+
     /** @return list<array{city: string, hotels: int}> */
     public function activeCities(int $limit = 12): array
     {
@@ -172,9 +198,16 @@ final class PdoHotelRepository
     {
         $allowed = ['name', 'city', 'country', 'address', 'description', 'star_rating', 'cover_image', 'phone', 'email',
             'check_in_time', 'check_out_time', 'free_cancellation_hours', 'legal_name', 'vat_number',
-            'name_ar', 'description_ar', 'district', 'latitude', 'longitude'];
+            'name_ar', 'description_ar', 'district', 'latitude', 'longitude', 'gallery', 'highlights'];
 
-        return array_intersect_key($data, array_flip($allowed));
+        $columns = array_intersect_key($data, array_flip($allowed));
+        foreach (['gallery', 'highlights'] as $json) {
+            if (array_key_exists($json, $columns) && is_array($columns[$json])) {
+                $columns[$json] = $columns[$json] === [] ? null : json_encode(array_values($columns[$json]), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            }
+        }
+
+        return $columns;
     }
 
     private function now(): string

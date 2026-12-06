@@ -147,6 +147,18 @@ final class ReviewService
         );
     }
 
+    /** A word for an average rating out of 5, as guests read it on booking sites. */
+    public static function verdict(float $rating): string
+    {
+        return match (true) {
+            $rating >= 4.8 => 'Exceptional',
+            $rating >= 4.5 => 'Excellent',
+            $rating >= 4.0 => 'Very good',
+            $rating >= 3.5 => 'Good',
+            default => 'Fair',
+        };
+    }
+
     /** @return array{count: int, rating: ?float, aspects: array<string, ?float>, distribution: array<int, int>} */
     public function summary(int $hotelId): array
     {

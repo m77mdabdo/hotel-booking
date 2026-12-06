@@ -8,6 +8,7 @@ if ($editing) {
     echo $this->insert('partials/page-hero', ['heading' => __('List your hotel'), 'crumb' => __('Partners'), 'image' => 'assets/img/demo/image_5.jpg']);
 }
 $v = static fn (string $key, mixed $current) => old($key, (string) $current);
+[$highlightsEn, $highlightsAr] = App\Modules\Hotel\Application\HotelContent::highlightsText($hotel?->highlights ?? []);
 ?>
 <div class="<?= $editing ? '' : 'container section-tight' ?>" style="max-width: 880px">
     <div class="page-head">
@@ -34,6 +35,14 @@ $v = static fn (string $key, mixed $current) => old($key, (string) $current);
                     <select class="select" id="star_rating" name="star_rating"><?php for ($s = 1; $s <= 7; $s++): ?><option value="<?= $s ?>"<?= selected($s, $v('star_rating', $hotel?->starRating ?? 3)) ?>><?= e(__n(':count star|:count stars', $s)) ?></option><?php endfor ?></select>
                 </div>
                 <div class="field"><label for="cover_image"><?= e(__('Cover photo')) ?></label><input class="input" type="file" id="cover_image" name="cover_image" accept="image/jpeg,image/png,image/webp" style="padding-top: 8px"<?= invalid('cover_image') ?>><p class="hint"><?= e(__($editing ? 'JPG, PNG or WEBP up to 3 MB. Leave empty to keep the current photo' : 'JPG, PNG or WEBP up to 3 MB')) ?></p><?= field_error('cover_image') ?></div>
+            </div>
+        </section>
+        <section class="card">
+            <div class="card-head"><h2><?= e(__('Photos and highlights')) ?></h2></div>
+            <div class="card-body form-grid">
+                <div class="field span-2"><label for="gallery"><?= e(__('Photo gallery')) ?></label><textarea class="textarea num" id="gallery" name="gallery" dir="ltr" rows="5" placeholder="https://images.example.com/lobby.jpg"<?= invalid('gallery') ?>><?= e($v('gallery', implode("\n", $hotel?->gallery ?? []))) ?></textarea><p class="hint"><?= e(__('One photo link per line, shown after the cover photo. Use wide, sharp photos of at least 2000 pixels: lobby, rooms, bathroom, pool, dining and the view. Up to :max photos.', ['max' => App\Modules\Hotel\Application\HotelContent::MAX_PHOTOS])) ?></p><?= field_error('gallery') ?></div>
+                <div class="field span-2"><label for="highlights"><?= e(__('What stands out')) ?></label><textarea class="textarea" id="highlights" name="highlights" rows="5" placeholder="[pool] Shaded pool garden | Heated pool under palm trees, open until midnight."<?= invalid('highlights') ?>><?= e($v('highlights', $highlightsEn)) ?></textarea><p class="hint"><?= e(__('One per line as "Title | short text". Start with an icon in brackets if you like: :icons.', ['icons' => implode(', ', App\Modules\Hotel\Application\HotelContent::ICONS)])) ?></p><?= field_error('highlights') ?></div>
+                <div class="field span-2"><label for="highlights_ar"><?= e(__('What stands out, in Arabic (optional)')) ?></label><textarea class="textarea" id="highlights_ar" name="highlights_ar" dir="rtl" lang="ar" rows="5"<?= invalid('highlights_ar') ?>><?= e($v('highlights_ar', $highlightsAr)) ?></textarea><p class="hint"><?= e(__('Same order as the English lines.')) ?></p><?= field_error('highlights_ar') ?></div>
             </div>
         </section>
         <section class="card">

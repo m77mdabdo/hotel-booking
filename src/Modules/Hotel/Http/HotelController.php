@@ -30,6 +30,7 @@ final class HotelController
         private readonly HotelAccess $access,
         private readonly \App\Modules\Hotel\Application\ExtrasService $extras,
         private readonly \App\Modules\Review\Application\ReviewService $reviews,
+        private readonly \App\Modules\Destination\Application\DestinationDirectory $destinations,
     ) {
     }
 
@@ -73,13 +74,26 @@ final class HotelController
         $stay = $this->stayFrom($request);
         $guests = max(1, min(10, (int) $request->query('guests', 2)));
 
+        $reviews = $this->reviews->published($hotel->id, 6);
+        // The quote on top: a 5-star review, in the reader's language when there is one, the most detailed first.
+        $standout = null;
+        $score = static fn (array $r) => (preg_match('/\p{Arabic}/u', (string) $r['body']) === 1) === (locale() === 'ar') ? 1000 + mb_strlen((string) $r['body']) : mb_strlen((string) $r['body']);
+        foreach ($reviews as $r) {
+            if ((int) $r['rating'] === 5 && ($standout === null || $score($r) > $score($standout))) {
+                $standout = $r;
+            }
+        }
+
         return Response::html($this->view->render('hotels/show', [
             'hotel' => $hotel,
+            'destination' => $this->destinations->forCity($hotel->city),
+            'recommended' => $this->hotels->recommendationsFor($hotel),
+            'standout' => $standout,
             'roomTypes' => $this->roomTypes->forHotel($hotel->id, true),
             'free' => $stay !== null ? $this->availability->freeRoomsByType($hotel->id, $stay) : null,
             'extras' => $this->extras->forHotel($hotel->id),
             'reviewSummary' => $this->reviews->summary($hotel->id),
-            'reviews' => $this->reviews->published($hotel->id, 6),
+            'reviews' => $reviews,
             'aspects' => \App\Modules\Review\Application\ReviewService::ASPECTS,
             'stay' => $stay,
             'guests' => $guests,
