@@ -71,6 +71,7 @@ return [
     'modules' => [
         App\Modules\Identity\IdentityModule::class,
         App\Modules\Hotel\HotelModule::class,
+        App\Modules\Destination\DestinationModule::class,
         App\Modules\Booking\BookingModule::class,
         App\Modules\Promotion\PromotionModule::class,
         App\Modules\Review\ReviewModule::class,

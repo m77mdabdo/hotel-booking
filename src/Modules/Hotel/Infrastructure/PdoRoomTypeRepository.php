@@ -134,7 +134,7 @@ final class PdoRoomTypeRepository
      */
     private function columns(array $data): array
     {
-        $allowed = ['name', 'description', 'max_guests', 'beds', 'size_sqm', 'view', 'base_price', 'image'];
+        $allowed = ['name', 'name_ar', 'description', 'max_guests', 'beds', 'size_sqm', 'view', 'base_price', 'image'];
 
         return array_intersect_key($data, array_flip($allowed));
     }

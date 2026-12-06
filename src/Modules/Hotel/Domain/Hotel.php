@@ -28,6 +28,11 @@ final class Hotel
         public readonly ?string $vatNumber = null,
         public readonly ?float $rating = null,
         public readonly int $reviewCount = 0,
+        public readonly ?string $nameAr = null,
+        public readonly ?string $descriptionAr = null,
+        public readonly ?string $district = null,
+        public readonly ?float $latitude = null,
+        public readonly ?float $longitude = null,
     ) {
     }
 
@@ -56,7 +61,23 @@ final class Hotel
             isset($row['vat_number']) ? (string) $row['vat_number'] : null,
             isset($row['rating_avg']) ? (float) $row['rating_avg'] : null,
             (int) ($row['rating_count'] ?? 0),
+            isset($row['name_ar']) && $row['name_ar'] !== '' ? (string) $row['name_ar'] : null,
+            isset($row['description_ar']) && $row['description_ar'] !== '' ? (string) $row['description_ar'] : null,
+            isset($row['district']) && $row['district'] !== '' ? (string) $row['district'] : null,
+            isset($row['latitude']) ? (float) $row['latitude'] : null,
+            isset($row['longitude']) ? (float) $row['longitude'] : null,
         );
+    }
+
+    /** Name in the reader's language (Arabic when the hotel provided one). */
+    public function displayName(): string
+    {
+        return locale() === 'ar' && $this->nameAr !== null ? $this->nameAr : $this->name;
+    }
+
+    public function displayDescription(): string
+    {
+        return locale() === 'ar' && $this->descriptionAr !== null ? $this->descriptionAr : $this->description;
     }
 
     public function isPublic(): bool

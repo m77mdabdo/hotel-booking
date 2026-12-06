@@ -21,6 +21,7 @@ final class RoomType
         public readonly bool $isActive,
         public readonly array $amenities = [],
         public readonly int $roomCount = 0,
+        public readonly ?string $nameAr = null,
     ) {
     }
 
@@ -44,6 +45,12 @@ final class RoomType
             (bool) $row['is_active'],
             $amenities,
             (int) ($row['room_count'] ?? 0),
+            isset($row['name_ar']) && $row['name_ar'] !== '' ? (string) $row['name_ar'] : null,
         );
+    }
+
+    public function displayName(): string
+    {
+        return locale() === 'ar' && $this->nameAr !== null ? $this->nameAr : $this->name;
     }
 }

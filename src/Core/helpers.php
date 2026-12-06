@@ -114,10 +114,18 @@ if (!function_exists('icon')) {
 }
 
 if (!function_exists('image_url')) {
-    /** Paths are stored relative to public/ (uploads/... or assets/img/...). */
-    function image_url(?string $path, string $fallback = 'assets/img/demo/image_2.jpg'): string
+    /**
+     * Local paths are stored relative to public/ (uploads/... or assets/img/...).
+     * Photo-library images (Unsplash) are stored as their base URL and resized by the image CDN.
+     */
+    function image_url(?string $path, string $fallback = 'assets/img/demo/image_2.jpg', int $width = 1200): string
     {
-        return url('/' . ltrim($path ?? $fallback, '/'));
+        $path ??= $fallback;
+        if (str_starts_with($path, 'https://images.unsplash.com/')) {
+            return $path . (str_contains($path, '?') ? '&' : '?') . 'w=' . $width . '&q=72&auto=format&fit=crop';
+        }
+
+        return url('/' . ltrim($path, '/'));
     }
 }
 

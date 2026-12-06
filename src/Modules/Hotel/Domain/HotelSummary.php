@@ -19,6 +19,7 @@ final class HotelSummary
         public readonly string $excerpt,
         public readonly ?float $rating = null,
         public readonly int $reviewCount = 0,
+        public readonly ?string $district = null,
     ) {
     }
 }
