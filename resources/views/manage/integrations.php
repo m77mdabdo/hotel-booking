@@ -7,7 +7,7 @@ $p = ['hotel' => $hotel->id];
 </div>
 
 <?php if ($newSecret): ?>
-    <div class="card mb-4" style="border-color:#c96f4f"><div class="card-body">
+    <div class="card mb-4" style="border-color:#0e6e73"><div class="card-body">
         <strong><?= e(__('Signing secret')) ?></strong> <?= e(__('— copy it now, it will not be shown again.')) ?>
         <div class="secret-box mt-2"><?= e($newSecret) ?></div>
     </div></div>

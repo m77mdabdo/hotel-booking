@@ -5,7 +5,7 @@ $p = ['hotel' => $hotel->id];
 ?>
 <div class="page-head">
     <div>
-        <h1><?= e(__('Today at :hotel', ['hotel' => $hotel->name])) ?></h1>
+        <h1><?= e(__('Today at :hotel', ['hotel' => $hotel->displayName()])) ?></h1>
         <p class="num"><?= e(fdate(new DateTimeImmutable('today'), 'l, j F Y')) ?></p>
     </div>
     <a class="btn btn-dark" href="<?= e(route('manage.front-desk', $p)) ?>"><?= icon('door') ?> <?= e(__('Open front desk')) ?></a>

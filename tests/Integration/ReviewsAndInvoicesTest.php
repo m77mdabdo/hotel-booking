@@ -88,6 +88,28 @@ final class ReviewsAndInvoicesTest extends AppTestCase
         self::assertSame('CN-' . $this->hotel->id . '-000002', $invoices->find((int) $creditId)['number'], 'one gap-free sequence per hotel');
     }
 
+    public function testInvoicesAndReviewsStayWithTheirGuestAndHotel(): void
+    {
+        $guest = $this->factory->user('owner-guest@example.test');
+        $done = $this->checkOut($this->factory->reserve($guest, $this->factory->roomType($this->hotel), '2026-03-10', '2026-03-12'));
+        $invoiceId = (int) $this->app->container()->get(InvoiceService::class)->forBooking($done->id)[0]['id'];
+        $other = $this->factory->hotel();
+
+        $this->factory->user('stranger@example.test');
+        $this->actingAs('stranger@example.test');
+        self::assertSame(404, $this->get("/bookings/{$done->reference}/invoices/{$invoiceId}")->status(), 'another guest cannot open the invoice');
+        self::assertNotSame(200, $this->get("/bookings/{$done->reference}/review")->status(), 'another guest cannot review the stay');
+        $this->post('/logout');
+
+        $this->actingAs((string) $this->db()->scalar('SELECT email FROM users WHERE id = ?', [$other->ownerId]));
+        self::assertSame(404, $this->get("/manage/hotels/{$other->id}/invoices/{$invoiceId}")->status(), 'another hotel cannot open the invoice');
+        $this->post('/logout');
+
+        $this->actingAs('owner-guest@example.test');
+        self::assertSame(200, $this->get("/bookings/{$done->reference}/invoices/{$invoiceId}")->status());
+        self::assertSame(200, $this->get("/bookings/{$done->reference}/review")->status());
+    }
+
     private function checkOut(Booking $booking): Booking
     {
         $service = $this->app->container()->get(BookingService::class);
