@@ -1,15 +1,19 @@
 <?php
 /** @var App\Modules\Hotel\Domain\HotelSummary $hotel */
 $query = isset($stayQuery) && $stayQuery !== [] ? $stayQuery : [];
+$link = route('hotels.show', ['slug' => $hotel->slug] + $query);
 ?>
-<a class="hotel-card" href="<?= e(route('hotels.show', ['slug' => $hotel->slug] + $query)) ?>">
-    <div class="hotel-card-media"><img src="<?= e(image_url($hotel->coverImage)) ?>" alt="" loading="lazy" width="800" height="600"></div>
-    <div class="hotel-card-body">
-        <div class="meta"><span class="stars" aria-label="<?= $hotel->starRating ?> stars"><?php for ($i = 0; $i < $hotel->starRating; $i++): ?><?= icon('star', 12) ?><?php endfor ?></span><span><?= e($hotel->city) ?></span></div>
-        <h3><?= e($hotel->name) ?></h3>
-        <p class="excerpt"><?= e($hotel->excerpt) ?></p>
-        <?php if ($hotel->priceFrom !== null): ?>
-            <p class="price-from">From <strong class="num"><?= e(money($hotel->priceFrom, $hotel->currency)) ?></strong> / night</p>
-        <?php endif ?>
+<div class="col-md-6 col-lg-4 d-flex services align-self-stretch px-3 mb-4 ftco-animate">
+    <div class="d-block services-wrap text-center">
+        <a href="<?= e($link) ?>" class="img" style="background-image: url('<?= e(image_url($hotel->coverImage)) ?>');" aria-label="<?= e($hotel->name) ?>"></a>
+        <div class="media-body py-4 px-3">
+            <p class="meta mb-1"><span class="stars-inline" aria-label="<?= $hotel->starRating ?> stars"><?= str_repeat('★', $hotel->starRating) ?></span> · <?= e($hotel->city) ?></p>
+            <h3 class="heading"><a href="<?= e($link) ?>"><?= e($hotel->name) ?></a></h3>
+            <p><?= e($hotel->excerpt) ?></p>
+            <?php if ($hotel->priceFrom !== null): ?>
+                <p class="price-from">From <strong class="num"><?= e(money($hotel->priceFrom, $hotel->currency)) ?></strong> / night</p>
+            <?php endif ?>
+            <p class="mb-0"><a href="<?= e($link) ?>" class="btn btn-primary">View rooms</a></p>
+        </div>
     </div>
-</a>
+</div>

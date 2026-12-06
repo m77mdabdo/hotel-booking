@@ -6,23 +6,24 @@ use App\Modules\Hotel\Domain\StaffRole;
 
 $p = ['hotel' => $hotel->id];
 $nav = [
-    ['Overview', route('manage.hotels.show', $p), 'layout'],
-    ['Front desk', route('manage.front-desk', $p), 'door'],
-    ['Bookings', route('manage.bookings.index', $p), 'list'],
+    ['Overview', route('manage.hotels.show', $p), 'fa-th-large'],
+    ['Front desk', route('manage.front-desk', $p), 'fa-bell'],
+    ['Bookings', route('manage.bookings.index', $p), 'fa-list-alt'],
     null,
-    ['Room types', route('manage.room-types.index', $p), 'bed'],
-    ['Rooms', route('manage.rooms.index', $p), 'key'],
+    ['Room types', route('manage.room-types.index', $p), 'fa-bed'],
+    ['Rooms', route('manage.rooms.index', $p), 'fa-key'],
 ];
 if ($role->can(StaffRole::MANAGE_STAFF)) {
-    $nav[] = ['Team', route('manage.staff.index', $p), 'users'];
+    $nav[] = ['Team', route('manage.staff.index', $p), 'fa-users'];
 }
 if ($role->can(StaffRole::EDIT_HOTEL)) {
-    $nav[] = ['Activity', route('manage.activity', $p), 'activity'];
-    $nav[] = ['Hotel details', route('manage.hotels.edit', $p), 'settings'];
+    $nav[] = ['Activity', route('manage.activity', $p), 'fa-history'];
+    $nav[] = ['Integrations', route('manage.integrations', $p), 'fa-plug'];
+    $nav[] = ['Hotel details', route('manage.hotels.edit', $p), 'fa-cog'];
 }
 $nav[] = null;
-$nav[] = ['Public page', route('hotels.show', ['slug' => $hotel->slug]), 'external'];
-$nav[] = ['All my hotels', route('manage.index'), 'building'];
+$nav[] = ['Public page', route('hotels.show', ['slug' => $hotel->slug]), 'fa-external-link'];
+$nav[] = ['All my hotels', route('manage.index'), 'fa-building-o'];
 
 $this->layout('layouts/backoffice', [
     'title' => ($title ?? 'Manage') . ' · ' . $hotel->name,

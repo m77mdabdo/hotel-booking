@@ -6,7 +6,7 @@ $actions = array_filter(
     static fn ($s) => !in_array($s->value, ['expired'], true) && !($s->value === 'confirmed' && $booking->paymentMethod->value === 'online'),
 );
 ?>
-<div class="row" style="flex-wrap: wrap; gap: 8px">
+<div class="hstack">
     <?php foreach ($actions as $to): $danger = in_array($to->value, ['cancelled', 'no_show'], true); ?>
         <form method="post" action="<?= e(route('manage.bookings.transition', $p)) ?>"<?= $danger ? ' data-confirm="' . e($to->actionLabel() . ' for ' . $booking->guestName . '?') . '"' : '' ?>>
             <?= csrf_field() ?>

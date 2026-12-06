@@ -1,35 +1,28 @@
-<?php $this->layout('layouts/app', ['title' => 'Sign in', 'hideFooter' => true, 'fullBleed' => true]) ?>
-<div class="auth">
-    <div class="auth-media">
-        <img src="<?= e(asset('img/demo/image_5.jpg')) ?>" alt="" width="1000" height="735">
-        <blockquote>Your next stay, from Al Balad to the AlUla cliffs.</blockquote>
-    </div>
-    <div class="auth-form">
-        <div>
-            <h1>Sign in</h1>
-            <p class="secondary" style="margin-bottom: 24px">New here? <a href="<?= e(route('register')) ?>">Create an account</a></p>
-            <?= $this->insert('partials/flash') ?>
-            <form method="post" action="<?= e(route('login')) ?>" class="stack" style="margin-top: 16px" novalidate>
+<?php $this->layout('layouts/app', ['title' => 'Sign in']) ?>
+<?= $this->insert('partials/page-hero', ['heading' => 'Sign in', 'crumb' => 'Login', 'image' => 'assets/img/demo/image_5.jpg']) ?>
+<section class="ftco-section ftco-book ftco-no-pt">
+    <div class="container">
+        <div class="auth-card">
+            <form method="post" action="<?= e(route('login')) ?>" class="appointment-form" novalidate>
+                <h3 class="mb-1">Welcome back</h3>
+                <p class="text-white-50 mb-4">New here? <a href="<?= e(route('register')) ?>" class="text-white"><u>Create an account</u></a></p>
                 <?= csrf_field() ?>
                 <input type="hidden" name="redirect" value="<?= e($redirect) ?>">
-                <div class="field">
-                    <label for="email">Email</label>
-                    <input class="input" type="email" id="email" name="email" value="<?= e(old('email')) ?>" autocomplete="email" required autofocus<?= invalid('email') ?>>
+                <?= $this->insert('partials/flash') ?>
+                <div class="form-group">
+                    <input type="email" name="email" class="form-control" placeholder="Email" value="<?= e(old('email')) ?>" autocomplete="email" required autofocus<?= invalid('email') ?> aria-label="Email">
                     <?= field_error('email') ?>
                 </div>
-                <div class="field">
-                    <label for="password">Password</label>
-                    <input class="input" type="password" id="password" name="password" autocomplete="current-password" required<?= invalid('password') ?>>
+                <div class="form-group">
+                    <input type="password" name="password" class="form-control" placeholder="Password" autocomplete="current-password" required<?= invalid('password') ?> aria-label="Password">
                     <?= field_error('password') ?>
                 </div>
-                <button class="btn btn-primary btn-lg btn-block" type="submit">Sign in</button>
+                <div class="form-group mb-0"><input type="submit" value="Sign in" class="btn btn-primary py-3 px-4 btn-block"></div>
             </form>
             <?php if (app()->config()->get('app.env') !== 'production'): ?>
-                <div class="demo-box">
-                    <strong>Demo accounts</strong> (local only) — password <code>Password123</code><br>
-                    <code>guest@nuzul.test</code> · <code>owner@nuzul.test</code> · <code>reception@nuzul.test</code> · <code>admin@nuzul.test</code>
-                </div>
+                <div class="demo-box"><strong>Demo accounts</strong> (local only) — password <code>Password123</code><br>
+                    <code>guest@nuzul.test</code> · <code>owner@nuzul.test</code> · <code>reception@nuzul.test</code> · <code>admin@nuzul.test</code></div>
             <?php endif ?>
         </div>
     </div>
-</div>
+</section>

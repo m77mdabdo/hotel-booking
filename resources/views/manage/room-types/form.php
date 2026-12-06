@@ -28,6 +28,6 @@ $price = $roomType ? (new App\Core\Support\Money($roomType->basePrice, $hotel->c
                 <?php endforeach ?>
             </div>
         </section>
-        <div class="row"><button class="btn btn-primary" type="submit">Save room type</button><a class="btn btn-ghost" href="<?= e(route('manage.room-types.index', $p)) ?>">Cancel</a></div>
+        <div class="hstack"><button class="btn btn-primary" type="submit">Save room type</button><a class="btn btn-ghost" href="<?= e(route('manage.room-types.index', $p)) ?>">Cancel</a></div>
     </form>
 </div>

@@ -33,7 +33,7 @@ $canEdit = $role->can(StaffRole::MANAGE_INVENTORY);
                 <td class="num secondary"><?= $r->floor ?? '—' ?></td>
                 <td><span class="badge <?= $r->status === 'available' ? 'badge-ok' : ($r->status === 'maintenance' ? 'badge-warn' : '') ?>"><?= e(ucfirst($r->status)) ?></span></td>
                 <td class="actions">
-                    <form method="post" action="<?= e(route('manage.rooms.status', $p + ['room' => $r->id])) ?>" class="row" style="justify-content: flex-end">
+                    <form method="post" action="<?= e(route('manage.rooms.status', $p + ['room' => $r->id])) ?>" class="hstack justify-content-end">
                         <?= csrf_field() ?><?= method_field('PUT') ?>
                         <label class="sr-only" for="st-<?= $r->id ?>">Status for room <?= e($r->number) ?></label>
                         <select class="select" id="st-<?= $r->id ?>" name="status" style="height: 32px; width: auto; font-size: 13px" data-autosubmit>

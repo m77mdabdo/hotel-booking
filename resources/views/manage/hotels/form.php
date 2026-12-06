@@ -5,6 +5,7 @@ if ($editing) {
     $this->layout('layouts/hotel', ['title' => 'Hotel details', 'hotel' => $hotel, 'role' => $role]);
 } else {
     $this->layout('layouts/app', ['title' => 'List your hotel']);
+    echo $this->insert('partials/page-hero', ['heading' => 'List your hotel', 'crumb' => 'Partners', 'image' => 'assets/img/demo/image_5.jpg']);
 }
 $v = static fn (string $key, mixed $current) => old($key, (string) $current);
 ?>

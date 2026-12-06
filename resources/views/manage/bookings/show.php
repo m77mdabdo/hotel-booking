@@ -7,7 +7,7 @@ $this->layout('layouts/hotel', ['title' => 'Booking ' . $booking->reference, 'ho
         <p class="muted" style="font-size: 13px"><a href="<?= e(route('manage.bookings.index', ['hotel' => $hotel->id])) ?>">Bookings</a> / <?= e($booking->reference) ?></p>
         <h1><?= e($booking->guestName) ?></h1>
     </div>
-    <div class="row"><?= $this->insert('partials/status-badge', ['status' => $booking->status]) ?><span class="key-tag"><?= e($booking->reference) ?></span></div>
+    <div class="hstack"><?= $this->insert('partials/status-badge', ['status' => $booking->status]) ?><span class="key-tag"><?= e($booking->reference) ?></span></div>
 </div>
 <div class="grid grid-2">
     <section class="card">

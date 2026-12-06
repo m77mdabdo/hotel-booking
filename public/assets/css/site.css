@@ -1,0 +1,145 @@
+/* Nuzul additions on top of the "Vacation Rental" template.
+   Palette: template structure, primary recoloured to "Najd clay" #c96f4f, ink #111, sand #f8f5f0. */
+
+:root {
+  --primary: #c96f4f;
+  --primary-dark: #b35c3e;
+  --ink: #111111;
+  --sand: #f8f5f0;
+  --line: rgba(0, 0, 0, 0.08);
+  --muted: #6c757d;
+  --ok: #2d7a4f;
+  --warn: #a86a00;
+  --danger: #c0392b;
+}
+
+.skip-link { position: absolute; left: 16px; top: -48px; background: #000; color: #fff; padding: 8px 12px; z-index: 2000; border-radius: 4px; }
+.skip-link:focus { top: 12px; color: #fff; }
+a:focus-visible, button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Navbar extras */
+.ftco_navbar .dropdown-menu { border: 0; border-radius: 6px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); font-size: 14px; }
+.ftco_navbar .dropdown-item { padding: 8px 18px; }
+.ftco_navbar .dropdown-item:active { background: var(--primary); }
+.ftco_navbar .dropdown-menu form .dropdown-item { cursor: pointer; }
+
+/* Notification bell */
+.bell-toggle { position: relative; }
+.bell-count { position: absolute; top: 14px; right: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--primary); color: #fff; font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
+@media (max-width: 991.98px) { .bell-count { position: static; margin-left: 6px; display: inline-block; } }
+.bell-menu { width: 340px; max-width: 92vw; padding: 0; }
+.bell-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 600; color: var(--ink); }
+.bell-head form { margin: 0; }
+.bell-head button { background: none; border: 0; color: var(--primary); font-size: 12px; cursor: pointer; padding: 0; }
+.bell-list { max-height: 360px; overflow-y: auto; }
+.bell-item { display: block; padding: 12px 16px; border-bottom: 1px solid var(--line); color: var(--ink); white-space: normal; }
+.bell-item:hover { background: var(--sand); text-decoration: none; color: var(--ink); }
+.bell-item.unread { background: #fdf3ef; }
+.bell-item strong { display: block; font-size: 13px; font-weight: 600; }
+.bell-item span { display: block; font-size: 12px; color: var(--muted); line-height: 1.45; }
+.bell-item time { display: block; font-size: 11px; color: #999; margin-top: 4px; }
+.bell-empty { padding: 24px 16px; text-align: center; color: var(--muted); font-size: 13px; }
+.bell-foot { display: block; text-align: center; padding: 10px; font-size: 13px; color: var(--primary); }
+
+/* Inner page heroes */
+.hero-wrap.hero-wrap-2, .hero-wrap.hero-wrap-2 .slider-text { height: 360px; }
+.hero-wrap.hero-wrap-2 .overlay { opacity: .45; }
+.hero-wrap.hero-wrap-2 .slider-text h1 { font-size: 48px; }
+@media (max-width: 767.98px) { .hero-wrap.hero-wrap-2, .hero-wrap.hero-wrap-2 .slider-text { height: 260px; } .hero-wrap.hero-wrap-2 .slider-text h1 { font-size: 32px; letter-spacing: 0; } }
+.hero-wrap .slider-text .lead-sub { color: rgba(255, 255, 255, .85); font-size: 16px; }
+.hero-wrap.home-hero .overlay { opacity: .35; }
+
+/* Search form in the template's appointment-form style */
+.search-panel { position: relative; z-index: 3; margin-top: -90px; }
+.search-panel .appointment-form { margin-top: 0 !important; background: #fff; padding: 24px; box-shadow: 0 20px 35px -10px rgba(0, 0, 0, .15); }
+.search-panel .appointment-form .form-group { margin-bottom: 0; }
+.search-panel label { font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.search-panel .form-control { height: 52px !important; border: 1px solid #e6e6e6 !important; border-radius: 4px !important; background: #fafafa !important; color: var(--ink) !important; font-size: 15px; }
+.search-panel .btn { height: 52px; width: 100%; }
+.search-inline .appointment-form { box-shadow: none; border: 1px solid var(--line); }
+.search-inline { margin-top: 0; }
+
+/* Hotel cards (services-wrap) */
+.services-wrap { width: 100%; background: #fff; transition: transform .25s ease, box-shadow .25s ease; }
+.services-wrap:hover { transform: translateY(-4px); box-shadow: 0 18px 35px -15px rgba(0, 0, 0, .25); }
+.services-wrap .img { height: 240px; background-size: cover; background-position: center; display: block; }
+.services-wrap .meta { font-size: 13px; color: var(--muted); }
+.services-wrap .price-from { font-size: 14px; color: var(--muted); }
+.services-wrap .price-from strong { color: var(--ink); font-size: 18px; }
+.stars-inline { color: #f4b400; font-size: 12px; letter-spacing: 1px; }
+.city-chips a { display: inline-block; margin: 0 6px 8px 0; }
+
+/* Room rows (room-wrap) */
+.room-wrap .img { min-height: 320px; }
+.room-wrap .text .price { color: var(--primary); }
+.list-accomodation li { font-size: 14px; }
+.room-wrap .amenities span { display: inline-block; font-size: 11px; padding: 2px 8px; margin: 2px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); }
+.availability { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+.availability.low { color: var(--warn); }
+.availability.none { color: var(--danger); }
+
+/* Signature: brass key tag + nights strip */
+.key-tag { display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 10px; border-radius: 10px 22px 22px 10px; background: linear-gradient(#d18766, #b35c3e); color: #fff; font-family: "Playfair Display", serif; font-size: 18px; letter-spacing: .05em; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 10px rgba(179, 92, 62, .25); }
+.key-tag::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .4); }
+.nights { display: inline-flex; gap: 4px; vertical-align: middle; }
+.nights i { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); display: block; }
+.nights i.more { width: auto; height: auto; background: none; font-style: normal; font-size: 12px; color: var(--muted); }
+
+/* Panels used across account / booking pages */
+.panel-card { background: #fff; border: 1px solid var(--line); box-shadow: 0 10px 30px -20px rgba(0, 0, 0, .3); margin-bottom: 24px; }
+.panel-card .panel-head { padding: 18px 24px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+.panel-card .panel-head h3 { font-size: 18px; margin: 0; font-family: "Playfair Display", serif; }
+.panel-card .panel-body { padding: 24px; }
+.kv { display: grid; grid-template-columns: 130px 1fr; gap: 10px 16px; margin: 0; font-size: 14px; }
+.kv dt { color: var(--muted); font-weight: 400; }
+.kv dd { margin: 0; color: var(--ink); }
+
+.form-control.is-invalid, .form-control[aria-invalid="true"] { border-color: var(--danger) !important; }
+.field-error { color: var(--danger); font-size: 13px; margin-top: 6px; }
+.form-label { font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
+.choice { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid #e6e6e6; cursor: pointer; margin-bottom: 10px; transition: border-color .15s ease, background-color .15s ease; }
+.choice:has(input:checked) { border-color: var(--primary); background: #fdf3ef; }
+.choice input { margin-top: 4px; accent-color: var(--primary); }
+.choice strong { display: block; color: var(--ink); font-weight: 600; }
+.choice small { color: var(--muted); }
+
+.status { display: inline-block; padding: 4px 10px; font-size: 12px; font-weight: 600; border-radius: 3px; background: #eee; color: #555; }
+.status-ok { background: #e3f2e8; color: var(--ok); }
+.status-warn { background: #fbf0d9; color: var(--warn); }
+.status-danger { background: #fbe5e2; color: var(--danger); }
+
+.timeline-box { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
+.timeline-box .date strong { display: block; font-family: "Playfair Display", serif; font-size: 26px; color: var(--ink); }
+.timeline-box .date span { font-size: 13px; color: var(--muted); }
+.timeline-box .date:last-child { text-align: right; }
+
+.summary-card { position: sticky; top: 100px; }
+.summary-card .img { height: 200px; background-size: cover; background-position: center; }
+.total-row { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+.total-row strong { font-size: 24px; color: var(--ink); }
+
+.empty-state { text-align: center; padding: 60px 20px; background: #fff; border: 1px dashed #ddd; }
+.empty-state h3 { font-family: "Playfair Display", serif; }
+
+.list-row { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--line); color: var(--ink); }
+.list-row:last-child { border-bottom: 0; }
+.list-row:hover { background: var(--sand); text-decoration: none; color: var(--ink); }
+.list-row.unread { background: #fdf3ef; }
+
+.auth-card { max-width: 460px; margin: -120px auto 0; position: relative; z-index: 3; }
+.auth-card .appointment-form { margin-top: 0 !important; }
+.demo-box { margin-top: 18px; padding: 14px 16px; background: var(--sand); font-size: 13px; color: var(--muted); }
+
+.test-card { padding: 18px 20px; background: #111; color: #f2e9dd; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+
+.error-page .code { font-family: "Playfair Display", serif; font-size: 96px; color: var(--primary); line-height: 1; }
+.trace { text-align: left; white-space: pre-wrap; font-size: 12px; background: #111; color: #eee; padding: 16px; max-height: 420px; overflow: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+  .ftco-animate { opacity: 1 !important; visibility: visible !important; }
+}
+
+/* The template pulls the services block up over the hero; the search panel already does that here. */
+@media (min-width: 992px) { .ftco-services .container { margin-top: 0; } }

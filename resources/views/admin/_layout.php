@@ -4,11 +4,13 @@ $this->layout('layouts/backoffice', [
     'sideTitle' => 'Platform admin',
     'sideSubtitle' => 'Nuzul operations',
     'nav' => [
-        ['Dashboard', route('admin.dashboard'), 'layout'],
-        ['Hotels', route('admin.hotels'), 'building'],
-        ['Users', route('admin.users'), 'users'],
+        ['Dashboard', route('admin.dashboard'), 'fa-th-large'],
+        ['Hotels', route('admin.hotels'), 'fa-building-o'],
+        ['Users', route('admin.users'), 'fa-users'],
+        ['Payments', route('admin.payments'), 'fa-credit-card'],
+        ['Webhook events', route('admin.webhooks'), 'fa-exchange'],
         null,
-        ['Public site', route('home'), 'external'],
+        ['Public site', route('home'), 'fa-external-link'],
     ],
     'exactOnly' => ['/admin'],
 ]);

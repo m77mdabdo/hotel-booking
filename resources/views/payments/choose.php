@@ -1,15 +1,16 @@
 <?php /** @var App\Modules\Booking\Domain\Booking $booking */ $this->layout('layouts/app', ['title' => 'Pay for your booking']) ?>
-<div class="container section" style="max-width: 560px">
-    <div class="card"><div class="card-body stack">
-        <span class="key-tag"><?= e($booking->reference) ?></span>
-        <h1 class="display" style="font-size: 26px">Pay <?= e(money($booking->totalAmount, $booking->currency)) ?></h1>
-        <p class="secondary"><?= e($booking->hotelName) ?> · <?= e($booking->roomTypeName) ?> · held until <span class="num"><?= e($booking->expiresAt?->format('H:i')) ?></span></p>
-        <form method="post" action="<?= e(route('payments.pay', ['reference' => $booking->reference])) ?>" class="stack" style="--gap: 10px">
+<?= $this->insert('partials/page-hero', ['heading' => 'Secure payment', 'crumb' => 'Payment']) ?>
+<section class="ftco-section"><div class="container" style="max-width: 600px">
+    <div class="panel-card"><div class="panel-body">
+        <span class="key-tag mb-3"><?= e($booking->reference) ?></span>
+        <h3 style="font-family: 'Playfair Display', serif;">Pay <?= e(money($booking->totalAmount, $booking->currency)) ?></h3>
+        <p class="text-muted"><?= e($booking->hotelName) ?> · <?= e($booking->roomTypeName) ?> · held until <span class="num"><?= e($booking->expiresAt?->format('H:i')) ?></span></p>
+        <form method="post" action="<?= e(route('payments.pay', ['reference' => $booking->reference])) ?>">
             <?= csrf_field() ?>
             <?php foreach ($gateways as $i => $g): ?>
                 <label class="choice"><input type="radio" name="gateway" value="<?= e($g['code']) ?>"<?= $i === 0 ? ' checked' : '' ?>><span><strong><?= e($g['label']) ?></strong></span></label>
             <?php endforeach ?>
-            <button class="btn btn-primary btn-lg" type="submit" data-once><?= icon('credit-card') ?> Continue to payment</button>
+            <button class="btn btn-primary py-3 px-5" type="submit" data-once><span class="fa fa-lock mr-2"></span>Continue to payment</button>
         </form>
     </div></div>
-</div>
+</div></section>

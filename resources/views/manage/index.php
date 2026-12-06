@@ -1,8 +1,10 @@
 <?php $this->layout('layouts/app', ['title' => 'Manage hotels']) ?>
+<?= $this->insert('partials/page-hero', ['heading' => 'Your hotels', 'crumb' => 'Manage', 'image' => 'assets/img/demo/image_4.jpg']) ?>
 <div class="container section-tight">
+    <?= $this->insert('partials/flash') ?>
     <div class="page-head">
         <div>
-            <h1>Your hotels</h1>
+            <h1>Hotels you manage</h1>
             <p>Hotels where you are the owner or part of the team.</p>
         </div>
         <a class="btn btn-dark" href="<?= e(route('manage.hotels.create')) ?>"><?= icon('plus') ?> Add a hotel</a>

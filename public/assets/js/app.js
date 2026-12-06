@@ -1,16 +1,6 @@
-// Nuzul — progressive enhancement only. Every page works without JavaScript.
+// Nuzul — progressive enhancement on top of the template's jQuery/Bootstrap. Every page works without it.
 (function () {
   'use strict';
-
-  // Mobile navigation
-  var toggle = document.querySelector('[data-nav-toggle]');
-  var nav = document.getElementById('site-nav');
-  if (toggle && nav) {
-    toggle.addEventListener('click', function () {
-      var open = nav.classList.toggle('is-open');
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-  }
 
   // Confirmation before destructive actions: <form data-confirm="Cancel this booking?">
   document.addEventListener('submit', function (event) {
@@ -29,8 +19,7 @@
 
   // Keep check-out after check-in in any date pair
   function addDays(value, days) {
-    // Work in UTC so the local timezone can never shift the date by one day
-    var d = new Date(value + 'T00:00:00Z');
+    var d = new Date(value + 'T00:00:00Z'); // UTC so the local timezone never shifts the date
     d.setUTCDate(d.getUTCDate() + days);
     return d.toISOString().slice(0, 10);
   }
@@ -48,6 +37,60 @@
 
   // Auto-submit filter selects: <select data-autosubmit>
   document.querySelectorAll('[data-autosubmit]').forEach(function (el) {
-    el.addEventListener('change', function () { el.form && el.form.submit(); });
+    el.addEventListener('change', function () { if (el.form) { el.form.submit(); } });
   });
+
+  // Checkout: each online option carries its gateway code
+  var gatewayField = document.querySelector('[data-gateway-field]');
+  if (gatewayField) {
+    document.querySelectorAll('input[name="payment_method"][data-gateway]').forEach(function (radio) {
+      radio.addEventListener('change', function () { if (radio.checked) { gatewayField.value = radio.getAttribute('data-gateway'); } });
+    });
+  }
+
+  // Notification bell: refresh count and list every 30 s while the tab is visible
+  var bell = document.querySelector('[data-bell]');
+  if (bell && window.fetch) {
+    var countEl = bell.querySelector('[data-bell-count]');
+    var listEl = bell.querySelector('[data-bell-list]');
+    var openBase = bell.getAttribute('data-open-base');
+
+    var render = function (data) {
+      countEl.hidden = data.unread === 0;
+      countEl.textContent = data.unread > 99 ? '99+' : String(data.unread);
+      if (!listEl) { return; }
+      listEl.textContent = '';
+      if (data.items.length === 0) {
+        var empty = document.createElement('div');
+        empty.className = 'bell-empty';
+        empty.textContent = "You're all caught up.";
+        listEl.appendChild(empty);
+        return;
+      }
+      data.items.forEach(function (n) {
+        // Built with textContent only: notification text can never inject markup
+        var a = document.createElement('a');
+        a.className = 'bell-item' + (n.read ? '' : ' unread');
+        a.href = openBase + '/' + encodeURIComponent(n.id) + '/open';
+        var title = document.createElement('strong');
+        title.textContent = n.title;
+        var body = document.createElement('span');
+        body.textContent = n.body;
+        var time = document.createElement('time');
+        time.textContent = n.created_at.slice(0, 16).replace('T', ' ');
+        a.appendChild(title); a.appendChild(body); a.appendChild(time);
+        listEl.appendChild(a);
+      });
+    };
+
+    var poll = function () {
+      if (document.hidden) { return; }
+      fetch(bell.getAttribute('data-feed'), { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) { if (data) { render(data); } })
+        .catch(function () { /* offline: try again next tick */ });
+    };
+    window.setInterval(poll, 30000);
+    document.addEventListener('visibilitychange', poll);
+  }
 })();
