@@ -36,6 +36,20 @@ final class QueueAndNotificationTest extends AppTestCase
         self::assertSame(0, (int) $this->db->scalar('SELECT COUNT(*) FROM jobs'));
     }
 
+    public function testEmailsAreWrittenInTheGuestsLanguage(): void
+    {
+        $guest = $this->factory->user('noura@example.test');
+        $this->app->container()->get(\App\Modules\Identity\Application\UserRepository::class)->setLocale($guest->id, 'ar');
+        $booking = $this->factory->reserve($guest, $this->factory->roomType($this->factory->hotel()), '2026-03-20', '2026-03-22');
+
+        $this->app->container()->get(DatabaseQueue::class)->work('mail');
+
+        self::assertSame('تأكيد الحجز · ' . $booking->hotelName . ' · ' . $booking->reference, $this->mailer->sent[0]['subject']);
+        self::assertStringContainsString('dir="rtl"', $this->mailer->sent[0]['html']);
+        self::assertStringContainsString('الجمعة، 20 مارس 2026', $this->mailer->sent[0]['html']);
+        self::assertSame('en', $this->app->container()->get(\App\Core\I18n\Translator::class)->locale(), 'the sender keeps their language');
+    }
+
     public function testFailingJobsBackOffAndAreKeptAfterMaxAttempts(): void
     {
         $queue = $this->app->container()->get(DatabaseQueue::class);

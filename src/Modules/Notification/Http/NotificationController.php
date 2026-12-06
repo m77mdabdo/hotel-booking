@@ -44,7 +44,10 @@ final class NotificationController
 
         return Response::json([
             'unread' => $this->center->unreadCount($userId),
-            'items' => $this->center->latest($userId, 6),
+            'items' => array_map(
+                static fn (array $n) => $n + ['time' => fdate($n['created_at'], 'j M, H:i')],
+                $this->center->latest($userId, 6),
+            ),
         ])->withHeader('Cache-Control', 'no-store');
     }
 

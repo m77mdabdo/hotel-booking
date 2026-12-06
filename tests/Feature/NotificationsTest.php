@@ -24,7 +24,15 @@ final class NotificationsTest extends AppTestCase
         self::assertSame(['booking.confirmed'], $this->types($guest->id));
         self::assertSame(['hotel.active', 'booking.new'], $this->types($owner->id), 'the owner also heard that the hotel went live');
         self::assertSame(['booking.new'], $this->types($desk->id));
-        self::assertStringContainsString($booking->reference, (string) $this->db->scalar("SELECT title FROM notifications WHERE user_id = ? AND type = 'booking.new'", [$owner->id]));
+        $center = $this->app->container()->get(\App\Modules\Notification\Application\NotificationCenter::class);
+        self::assertSame('New booking ' . $booking->reference, $center->latest($owner->id, 1)[0]['title']);
+        self::assertStringContainsString('20 Mar – 22 Mar 2026', $center->latest($owner->id, 1)[0]['body']);
+
+        // Stored once, rendered in each reader's language.
+        $translator = $this->app->container()->get(\App\Core\I18n\Translator::class);
+        $arabic = $translator->inLocale('ar', fn () => $center->latest($owner->id, 1)[0]);
+        self::assertSame('حجز جديد ' . $booking->reference, $arabic['title']);
+        self::assertStringContainsString('20 مارس – 22 مارس 2026', $arabic['body']);
     }
 
     public function testTheActorIsNotNotifiedAboutTheirOwnAction(): void

@@ -14,22 +14,23 @@ final class NotificationCenter implements Notifier
     {
     }
 
-    public function notify(int $userId, string $type, string $title, string $body, ?string $url = null): void
+    public function notify(int $userId, string $type, string $title, string $body, ?string $url = null, array $params = []): void
     {
         $this->db->insert('notifications', [
             'user_id' => $userId,
             'type' => $type,
             'title' => mb_substr($title, 0, 160),
             'body' => mb_substr($body, 0, 500),
+            'params' => $params === [] ? null : json_encode($params, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
             'url' => $url,
             'created_at' => $this->clock->now()->format('Y-m-d H:i:s'),
         ]);
     }
 
-    public function notifyMany(array $userIds, string $type, string $title, string $body, ?string $url = null): void
+    public function notifyMany(array $userIds, string $type, string $title, string $body, ?string $url = null, array $params = []): void
     {
         foreach (array_unique($userIds) as $userId) {
-            $this->notify($userId, $type, $title, $body, $url);
+            $this->notify($userId, $type, $title, $body, $url, $params);
         }
     }
 
@@ -38,24 +39,32 @@ final class NotificationCenter implements Notifier
         return (int) $this->db->scalar('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read_at IS NULL', [$userId]);
     }
 
-    /** @return list<array{id: int, type: string, title: string, body: string, url: ?string, read: bool, created_at: string}> */
+    /**
+     * Rendered in the current request's language.
+     *
+     * @return list<array{id: int, type: string, title: string, body: string, url: ?string, read: bool, created_at: string}>
+     */
     public function latest(int $userId, int $limit = 8, ?int $beforeId = null): array
     {
         $rows = $this->db->select(
-            'SELECT id, type, title, body, url, read_at, created_at FROM notifications
+            'SELECT id, type, title, body, params, url, read_at, created_at FROM notifications
              WHERE user_id = ?' . ($beforeId !== null ? ' AND id < ?' : '') . ' ORDER BY id DESC LIMIT ?',
             $beforeId !== null ? [$userId, $beforeId, $limit] : [$userId, $limit],
         );
 
-        return array_map(static fn (array $r) => [
+        return array_map(static function (array $r): array {
+            $params = $r['params'] !== null ? (array) json_decode((string) $r['params'], true) : [];
+
+            return [
             'id' => (int) $r['id'],
             'type' => (string) $r['type'],
-            'title' => (string) $r['title'],
-            'body' => (string) $r['body'],
+            'title' => __((string) $r['title'], $params),
+            'body' => __((string) $r['body'], $params),
             'url' => $r['url'] !== null ? (string) $r['url'] : null,
             'read' => $r['read_at'] !== null,
             'created_at' => (string) $r['created_at'],
-        ], $rows);
+            ];
+        }, $rows);
     }
 
     /** Marks one notification read — only if it belongs to this user. Returns its link, if any. */
