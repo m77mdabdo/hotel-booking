@@ -49,7 +49,7 @@ $mapHotels = array_map(static fn (array $h) => [
             <div class="nz-list">
                 <?php foreach ($hotels as $h): ?>
                     <a class="nz-row ftco-animate" href="<?= e(route('hotels.show', ['slug' => $h['slug']])) ?>">
-                        <img src="<?= e(image_url($h['image'], 'assets/img/demo/image_2.jpg', 520)) ?>" alt="" loading="lazy">
+                        <img src="<?= e(image_url($h['image'], 'assets/img/demo/image_2.jpg', 720)) ?>" srcset="<?= e(image_srcset($h['image'], [480, 720, 1080])) ?>" sizes="(min-width: 992px) 25vw, 50vw" alt="" loading="lazy">
                         <span class="nz-row-body">
                             <?= $this->insert('partials/stars', ['count' => $h['stars'], 'label' => true]) ?>
                             <strong><?= e($h['name']) ?></strong>
@@ -72,7 +72,7 @@ $mapHotels = array_map(static fn (array $h) => [
         <div class="nz-strip">
             <?php foreach (array_slice($others, 0, 4) as $d): ?>
                 <a class="nz-tile" href="<?= e(route('destinations.show', ['slug' => $d['slug']])) ?>">
-                    <img src="<?= e(image_url($d['image'], '', 520)) ?>" alt="" loading="lazy">
+                    <img src="<?= e(image_url($d['image'], '', 720)) ?>" srcset="<?= e(image_srcset($d['image'], [480, 720, 1080])) ?>" sizes="(min-width: 992px) 25vw, 50vw" alt="" loading="lazy">
                     <span class="nz-tile-text"><strong><?= e($d['label']) ?></strong><small class="num"><?= e(__n(':count hotel|:count hotels', $d['hotels'])) ?></small></span>
                 </a>
             <?php endforeach ?>

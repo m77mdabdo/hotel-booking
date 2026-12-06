@@ -122,10 +122,30 @@ if (!function_exists('image_url')) {
     {
         $path ??= $fallback;
         if (str_starts_with($path, 'https://images.unsplash.com/')) {
-            return $path . (str_contains($path, '?') ? '&' : '?') . 'w=' . $width . '&q=72&auto=format&fit=crop';
+            return $path . (str_contains($path, '?') ? '&' : '?') . 'w=' . $width . '&q=80&auto=format&fit=crop';
+        }
+        if (str_starts_with($path, 'https://')) {
+            return $path;
         }
 
         return url('/' . ltrim($path, '/'));
+    }
+}
+
+if (!function_exists('image_srcset')) {
+    /**
+     * Responsive candidates for a CDN photo so phones get small files and retina screens get sharp ones.
+     * Local uploads have a single size, so they return an empty string.
+     *
+     * @param list<int> $widths
+     */
+    function image_srcset(?string $path, array $widths = [640, 960, 1440, 2048, 2560]): string
+    {
+        if ($path === null || !str_starts_with($path, 'https://images.unsplash.com/')) {
+            return '';
+        }
+
+        return implode(', ', array_map(static fn (int $w) => image_url($path, '', $w) . ' ' . $w . 'w', $widths));
     }
 }
 

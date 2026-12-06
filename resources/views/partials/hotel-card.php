@@ -6,7 +6,7 @@ $link = route('hotels.show', ['slug' => $hotel->slug] + $query);
 <div class="col-md-6 col-lg-4 d-flex mb-4 ftco-animate">
     <article class="nz-card w-100">
         <a href="<?= e($link) ?>" class="nz-card-media" tabindex="-1" aria-hidden="true">
-            <img src="<?= e(image_url($hotel->coverImage, 'assets/img/demo/image_2.jpg', 720)) ?>" alt="" loading="lazy" decoding="async">
+            <img src="<?= e(image_url($hotel->coverImage, 'assets/img/demo/image_2.jpg', 960)) ?>" srcset="<?= e(image_srcset($hotel->coverImage, [480, 720, 960, 1440])) ?>" sizes="(min-width: 992px) 33vw, (min-width: 768px) 50vw, 100vw" alt="" loading="lazy" decoding="async">
             <?php if ($hotel->rating !== null): ?><span class="nz-card-score num"><?= e(number_format($hotel->rating, 1)) ?></span><?php endif ?>
         </a>
         <div class="nz-card-body">

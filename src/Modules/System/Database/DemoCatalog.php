@@ -13,6 +13,232 @@ final class DemoCatalog
 {
     private const U = 'https://images.unsplash.com/photo-';
 
+    /** Photo pools by subject; galleries are drawn from them per hotel style. */
+    private const POOLS = [
+        'lobby' => ['1782890790046-2aefb0b503cb', '1677129667171-92abd8740fa3', '1742844552193-2fd3425cd26d', '1776361984994-089a9df800f6', '1758193783649-13371d7fb8dd', '1625244724120-1fd1d34d00f6', '1759038086403-c607d67bb245', '1742844552700-3926862c5311'],
+        'room_lux' => ['1777169794972-12095816073b', '1777180249046-abf7d640e0d9', '1776763018972-588e27bf6511', '1771775529138-a7a20ba7e032', '1685592437742-3b56edb46b15', '1775866914882-9f0d58aa3372', '1776763018970-9fdf66bd4666', '1590381105924-c72589b9ef3f'],
+        'room_std' => ['1790774885419-20dfe3a7a01c', '1790774881171-ab1fd3deaffd', '1790774883982-7136ce871bc5', '1731336478850-6bce7235e320', '1729605412224-147d072d3667', '1631049552057-403cdb8f0658', '1761039265583-9489b4246454'],
+        'bath' => ['1584622650111-993a426fbf0a', '1776525433347-13ffc965601a', '1646974400439-8472d58bb19e', '1766371900913-1f9fee835af7', '1631773022853-905dfbd2cdf8'],
+        'pool_city' => ['1776763019081-dd0b07a19846', '1776763255290-147d82e85c08', '1731336479432-3eb5fdb3ab1c', '1520250497591-112f2f40a3f4', '1687834618283-1b9e12de54a7'],
+        'pool_resort' => ['1540541338287-41700207dee6', '1735770517146-e95c872226fc', '1561501900-3701fa6a0864', '1551882547-ff40c63fe5fa', '1623718649591-311775a30c43', '1743525922686-badbeac16a34', '1610641818989-c2051b5e2cfd'],
+        'dining' => ['1552566626-52f8b828add9', '1779301674216-506de8607c87', '1776992888359-930752c3d2ee', '1414235077428-338989a2e8c0', '1777063660133-bb6854a4fecc', '1559339352-11d035aa65de'],
+        'breakfast' => ['1504754524776-8f4f37790ca0', '1769638913559-c8c6984428fe', '1687877465634-a7599027966c', '1603532232030-69a8264a71f4'],
+        'spa' => ['1773924093206-9a433a14bb44', '1761470575018-135c213340eb', '1776763018829-ad685e621871', '1507652313519-d4e9174996dd'],
+        'overwater' => ['1743356174397-d6da6f014f8f', '1743356174523-b04efcc66b46', '1769389352398-f7b694034eb5', '1777199663418-3dd126c9fd40', '1783769030731-8043f578667a', '1780734323790-6f18edf42997', '1601999705946-fbf42c3c6c66'],
+        'desert' => ['1784749464984-9ec4decebc81', '1785963643400-fe6770d0b281', '1762255097010-49e99eadd616', '1783696233275-9bb66869496c', '1783696529332-fd53fa0b910b', '1795282666262-22e294b4ece6', '1757438059221-5f2dede2c318', '1775809679501-de5d1499ebf7', '1794843655183-8e7751dc1ef8', '1641049950555-b379b0bb4f62', '1682879654288-3bc35430b79f'],
+        'mountain' => ['1761470532026-322f58233efc', '1770893670070-42a3c6f85133', '1783628376510-0de24d5b18a5', '1783628301708-c71042ce5622', '1781714534276-2fca7bc6407d', '1789930153794-213ed79fb055'],
+        'hostel' => ['1555854877-bab0e564b8d5', '1709805619372-40de3f158e83', '1781415980730-bfcf192e38bc', '1787784543094-38d1ad52db3a', '1584132905271-512c958d674a', '1582719478250-c89cae4dc85b'],
+        'exterior' => ['1785910723802-99967d4fa265', '1696029475645-b43b9f9092cd'],
+        'sea_terrace' => ['1772902362618-c45e3e804001', '1769783917045-39c0b1ce8326', '1761926030252-cd3a0b86e352'],
+        'heritage' => ['1783670563129-9945e44a1ed4', '1773414011151-4e9e4cd9ebd2', '1728988673006-559549f8f402'],
+        'budget' => ['1584132905271-512c958d674a', '1582719478250-c89cae4dc85b', '1781415980730-bfcf192e38bc'],
+    ];
+
+    /** Gallery recipes: which pools a hotel of each style draws from, in display order. */
+    private const RECIPES = [
+        'city_lux' => ['lobby', 'room_lux', 'pool_city', 'dining', 'bath', 'spa', 'breakfast'],
+        'palace' => ['heritage', 'room_lux', 'lobby', 'spa', 'dining', 'pool_resort', 'bath'],
+        'business' => ['lobby', 'room_std', 'room_lux', 'bath', 'dining', 'breakfast'],
+        'mid' => ['room_std', 'room_std', 'bath', 'breakfast', 'dining'],
+        'budget' => ['budget', 'room_std', 'bath', 'breakfast'],
+        'hostel' => ['hostel', 'hostel', 'hostel', 'breakfast'],
+        'beach' => ['pool_resort', 'room_lux', 'sea_terrace', 'dining', 'spa', 'bath', 'breakfast'],
+        'overwater' => ['overwater', 'overwater', 'overwater', 'room_lux', 'sea_terrace', 'spa', 'dining'],
+        'desert_lux' => ['desert', 'desert', 'spa', 'room_lux', 'pool_resort', 'dining', 'desert'],
+        'desert_camp' => ['desert', 'desert', 'desert', 'breakfast', 'dining'],
+        'mountain' => ['mountain', 'mountain', 'mountain', 'room_std', 'breakfast', 'dining'],
+        'pilgrim_lux' => ['lobby', 'room_lux', 'dining', 'breakfast', 'bath', 'heritage'],
+        'pilgrim' => ['room_std', 'budget', 'breakfast', 'bath'],
+        'heritage' => ['heritage', 'heritage', 'room_std', 'breakfast', 'dining'],
+    ];
+
+    /**
+     * Style and "what stands out" for each demo hotel: [style, [[icon, title, text, title_ar, text_ar], ...]].
+     *
+     * @return array<string, array{0: string, 1: list<array{0: string, 1: string, 2: string, 3: string, 4: string}>}>
+     */
+    private static function profiles(): array
+    {
+        return [
+            'Najd Courtyard Hotel' => ['city_lux', [
+                ['location', 'Heart of Al Olaya', 'Five minutes from Kingdom Centre and the business towers of King Fahd Road.', 'في قلب العليا', 'خمس دقائق من برج المملكة وأبراج الأعمال على طريق الملك فهد.'],
+                ['pool', 'Shaded pool garden', 'A courtyard pool under palm shade, quiet even at midday.', 'حديقة مسبح مظللة', 'مسبح في الفناء تحت ظل النخيل، هادئ حتى في الظهيرة.'],
+                ['business', 'Business floor', 'Meeting rooms, a quiet lounge and fast Wi-Fi for long working stays.', 'طابق للأعمال', 'قاعات اجتماعات وصالة هادئة وإنترنت سريع للإقامات الطويلة.'],
+                ['breakfast', 'Saudi breakfast', 'Shakshuka, ful and fresh bread next to the international buffet.', 'إفطار سعودي', 'شكشوكة وفول وخبز طازج إلى جانب البوفيه العالمي.'],
+            ]],
+            'Turaif Palace Residences' => ['palace', [
+                ['heritage', 'Facing At-Turaif', 'Terraces look over the UNESCO mud-brick quarter, lit gold at night.', 'إطلالة على الطريف', 'شرفات تطل على حي الطريف التراثي المضاء بالذهبي ليلًا.'],
+                ['concierge', 'Butler and chauffeur', 'A butler on call around the clock and a car with driver for every day of the stay.', 'كبير خدم وسائق', 'كبير خدم على مدار الساعة وسيارة بسائق طوال أيام الإقامة.'],
+                ['family', 'Private majlis', 'Each residence has its own majlis for receiving family and guests.', 'مجلس خاص', 'لكل قصر مجلس خاص لاستقبال العائلة والضيوف.'],
+                ['spa', 'Spa rituals', 'Hammam, oud oil massage and treatments for two in a private suite.', 'طقوس السبا', 'حمام مغربي وتدليك بزيت العود وجلسات لشخصين في جناح خاص.'],
+            ]],
+            'Olaya Skyline Suites' => ['business', [
+                ['view', 'Skyline views', 'Floor-to-ceiling windows on Tahlia Street, best at sunset.', 'إطلالة على الأفق', 'نوافذ من الأرض للسقف على شارع التحلية، أجمل وقت الغروب.'],
+                ['business', 'Built for long stays', 'Full kitchens, washers and weekly housekeeping in every suite.', 'مصممة للإقامات الطويلة', 'مطبخ كامل وغسالة وتنظيف أسبوعي في كل جناح.'],
+                ['concierge', '24/7 concierge', 'Someone at the desk at any hour for keys, deliveries and cars.', 'كونسيرج على مدار الساعة', 'موظف في الاستقبال في أي ساعة للمفاتيح والتوصيل والسيارات.'],
+                ['star', 'Rooftop gym', 'Open early for a workout before the first meeting.', 'نادٍ رياضي على السطح', 'يفتح باكرًا لتمرين قبل أول اجتماع.'],
+            ]],
+            'Malaz Garden Hotel' => ['mid', [
+                ['family', 'Next to the park', 'King Abdullah Park is across the road for evening walks with children.', 'بجوار الحديقة', 'حديقة الملك عبدالله في الجهة المقابلة لنزهات المساء مع الأطفال.'],
+                ['parking', 'Free parking', 'Covered parking for every room, no booking needed.', 'مواقف مجانية', 'موقف مظلل لكل غرفة دون حجز مسبق.'],
+                ['value', 'Fair price', 'Family rooms for four with breakfast at a mid-range rate.', 'سعر مناسب', 'غرف عائلية لأربعة مع الإفطار بسعر متوسط.'],
+            ]],
+            'Batha Traveller Inn' => ['budget', [
+                ['location', 'Near the metro', 'A short walk to the Batha station and the old souq.', 'قرب المترو', 'مشي قصير إلى محطة البطحاء والسوق القديم.'],
+                ['quiet', 'Sleep-first rooms', 'Blackout curtains, strong air conditioning and fast Wi-Fi.', 'غرف للنوم المريح', 'ستائر معتمة وتكييف قوي وإنترنت سريع.'],
+                ['value', 'Low rates', 'Clean single and double rooms from SAR 160.', 'أسعار منخفضة', 'غرف مفردة ومزدوجة نظيفة ابتداءً من 160 ر.س.'],
+            ]],
+            'Wadi Hanifa Hostel' => ['hostel', [
+                ['mountain', 'Trails on the doorstep', 'Walking and cycling paths of Wadi Hanifa start at the gate.', 'المسارات عند الباب', 'مسارات المشي والدراجات في وادي حنيفة تبدأ من البوابة.'],
+                ['family', 'Shared kitchen', 'Cook together and meet other travellers in the courtyard.', 'مطبخ مشترك', 'اطبخ مع غيرك وتعرّف على مسافرين آخرين في الفناء.'],
+                ['value', 'Beds from SAR 90', 'Lockers and clean linen included.', 'سرير من 90 ر.س', 'خزائن وبياضات نظيفة مشمولة.'],
+            ]],
+            'Corniche Pearl Resort' => ['beach', [
+                ['beach', 'Private beach', 'A sandy stretch of the Red Sea for resort guests only.', 'شاطئ خاص', 'جزء رملي من البحر الأحمر لضيوف المنتجع فقط.'],
+                ['pool', 'Three pools', 'An adults pool, a family pool and a splash area for children.', 'ثلاثة مسابح', 'مسبح للبالغين ومسبح عائلي ومنطقة ألعاب مائية للأطفال.'],
+                ['dining', 'Sunset dining', 'Seafood grilled on the terrace as the sun drops into the sea.', 'عشاء الغروب', 'مأكولات بحرية مشوية على الشرفة مع غروب الشمس.'],
+                ['location', 'Ten minutes to the waterfront', 'The Jeddah promenade and King Fahd Fountain are a short drive.', 'عشر دقائق للواجهة البحرية', 'كورنيش جدة ونافورة الملك فهد على مسافة قصيرة بالسيارة.'],
+            ]],
+            'Obhur Sky Pavilions' => ['beach', [
+                ['view', 'Pavilions over the creek', 'Glass pavilions with open views over Obhur creek.', 'أجنحة فوق الشرم', 'أجنحة زجاجية بإطلالة مفتوحة على شرم أبحر.'],
+                ['beach', 'Marina and yachts', 'Boats leave from the hotel jetty for reef trips and sunset cruises.', 'مرسى ويخوت', 'تنطلق القوارب من رصيف الفندق لرحلات الشعاب والغروب.'],
+                ['spa', 'Sea-view spa', 'Treatment rooms facing the water.', 'سبا مطل على البحر', 'غرف علاج مطلة على الماء.'],
+                ['concierge', 'Personal host', 'One host plans every day of the stay.', 'مضيف شخصي', 'مضيف واحد يخطط لكل أيام الإقامة.'],
+            ]],
+            'Al Balad Heritage Inn' => ['heritage', [
+                ['heritage', 'Coral-stone house', 'A restored Hijazi house with carved roshan balconies.', 'بيت من الحجر المرجاني', 'بيت حجازي مرمم بشرفات رواشين منحوتة.'],
+                ['location', 'Inside Al Balad', 'Step out into the souqs and lanes of the historic district.', 'داخل البلد', 'اخرج مباشرة إلى أسواق وأزقة المنطقة التاريخية.'],
+                ['breakfast', 'Rooftop breakfast', 'Hijazi breakfast on the roof with a view over old Jeddah.', 'إفطار على السطح', 'إفطار حجازي على السطح بإطلالة على جدة القديمة.'],
+            ]],
+            'Tahlia Business Hotel' => ['business', [
+                ['business', 'Meeting rooms', 'Rooms for 6 to 40 people, bookable by the hour.', 'قاعات اجتماعات', 'قاعات من 6 إلى 40 شخصًا يمكن حجزها بالساعة.'],
+                ['location', 'On Tahlia Street', 'Shops, cafés and offices around the corner.', 'في شارع التحلية', 'محلات ومقاهٍ ومكاتب على بعد خطوات.'],
+                ['transfer', 'Airport transfers', 'Cars to and from King Abdulaziz Airport around the clock.', 'توصيل المطار', 'سيارات من وإلى مطار الملك عبدالعزيز على مدار الساعة.'],
+            ]],
+            'Sharafiya Budget Rooms' => ['budget', [
+                ['value', 'Low rates', 'Clean, simple rooms for short stays in central Jeddah.', 'أسعار منخفضة', 'غرف بسيطة ونظيفة لإقامات قصيرة وسط جدة.'],
+                ['location', 'Central', 'Close to Sharafiya markets and main bus lines.', 'موقع مركزي', 'قريب من أسواق الشرفية وخطوط الحافلات الرئيسية.'],
+                ['wifi', 'Fast Wi-Fi', 'Free in every room.', 'إنترنت سريع', 'مجاني في كل غرفة.'],
+            ]],
+            'Ajyad Haram View Tower' => ['pilgrim_lux', [
+                ['prayer', 'Haram views', 'Rooms on the upper floors look onto Al-Masjid Al-Haram.', 'إطلالة على الحرم', 'غرف الطوابق العليا تطل على المسجد الحرام.'],
+                ['location', 'Steps from the Haram', 'A few minutes on foot to the King Abdulaziz Gate.', 'خطوات من الحرم', 'دقائق مشيًا إلى باب الملك عبدالعزيز.'],
+                ['dining', 'Suhoor and iftar', 'Ramadan buffets with views of the Haram.', 'سحور وإفطار', 'بوفيهات رمضانية بإطلالة على الحرم.'],
+                ['family', 'Family suites', 'Connecting rooms for families performing Umrah together.', 'أجنحة عائلية', 'غرف متصلة للعائلات التي تؤدي العمرة معًا.'],
+            ]],
+            'Aziziyah Family Suites' => ['mid', [
+                ['family', 'Room for the family', 'Suites for up to six with a small kitchen.', 'مساحة للعائلة', 'أجنحة تتسع لستة أشخاص مع مطبخ صغير.'],
+                ['transfer', 'Haram shuttle', 'Buses to the Haram every 30 minutes, day and night.', 'حافلات للحرم', 'حافلات إلى الحرم كل 30 دقيقة ليلًا ونهارًا.'],
+                ['value', 'Fair price', 'Lower rates than the central area, with breakfast.', 'سعر مناسب', 'أسعار أقل من المنطقة المركزية مع الإفطار.'],
+            ]],
+            'Misfalah Pilgrim Rooms' => ['pilgrim', [
+                ['location', 'Walk to the Haram', 'About fifteen minutes on foot.', 'مشيًا إلى الحرم', 'حوالي ربع ساعة سيرًا على الأقدام.'],
+                ['value', 'Simple and clean', 'Basic rooms for pilgrims on a budget.', 'بسيطة ونظيفة', 'غرف أساسية للمعتمرين بميزانية محدودة.'],
+                ['wifi', 'Free Wi-Fi', 'In every room.', 'إنترنت مجاني', 'في كل غرفة.'],
+            ]],
+            'Nabawi Gate Hotel' => ['pilgrim_lux', [
+                ['prayer', 'Opposite the Prophet\'s Mosque', 'The north courtyard gates are across the street.', 'مقابل المسجد النبوي', 'أبواب الساحة الشمالية في الجهة المقابلة.'],
+                ['quiet', 'Calm rooms', 'Soundproofed rooms for rest between prayers.', 'غرف هادئة', 'غرف معزولة الصوت للراحة بين الصلوات.'],
+                ['dining', 'Madinah dates and coffee', 'Served in the lobby lounge all day.', 'تمر المدينة والقهوة', 'تقدَّم في صالة الاستقبال طوال اليوم.'],
+                ['transfer', 'Ziyarah tours', 'Guided visits to Quba, Uhud and the historic sites.', 'جولات الزيارة', 'زيارات مرشدة إلى قباء وأحد والمعالم التاريخية.'],
+            ]],
+            'Quba Garden Residence' => ['mid', [
+                ['location', 'Near Quba Mosque', 'A short walk to Quba Mosque.', 'قرب مسجد قباء', 'مشي قصير إلى مسجد قباء.'],
+                ['family', 'Garden courtyard', 'Palm garden and play area for children.', 'فناء بحديقة', 'حديقة نخيل ومنطقة ألعاب للأطفال.'],
+                ['parking', 'Free parking', 'On-site parking for every guest.', 'مواقف مجانية', 'مواقف في الموقع لكل ضيف.'],
+            ]],
+            'AlUla Sandstone Retreat' => ['desert_lux', [
+                ['desert', 'Among the cliffs', 'Villas set into the sandstone walls of Ashar Valley.', 'بين الجبال', 'فلل بين الجدران الرملية لوادي عشار.'],
+                ['heritage', 'Hegra tours', 'Guided visits to the Nabataean tombs, with transport.', 'جولات الحِجر', 'زيارات مرشدة لمقابر الأنباط مع التنقل.'],
+                ['view', 'Stargazing deck', 'No city lights for miles; an astronomer joins on weekends.', 'منصة رصد النجوم', 'لا أضواء مدن لأميال، وفلكي ينضم في نهاية الأسبوع.'],
+                ['spa', 'Spa in the rock', 'Treatment rooms carved into the cliff.', 'سبا داخل الصخر', 'غرف علاج منحوتة في الجبل.'],
+            ]],
+            'Hegra Dunes Camp' => ['desert_camp', [
+                ['desert', 'Tents in the dunes', 'Canvas suites with real beds and private bathrooms.', 'خيام بين الكثبان', 'أجنحة من القماش بأسرّة حقيقية وحمامات خاصة.'],
+                ['dining', 'Bedouin dinner', 'Slow-cooked dinner around the fire.', 'عشاء بدوي', 'عشاء مطهو ببطء حول النار.'],
+                ['heritage', 'Close to Hegra', 'The nearest camp to the Hegra visitor centre.', 'قريب من الحِجر', 'أقرب مخيم إلى مركز زوار الحِجر.'],
+            ]],
+            'Old Town Mud House' => ['heritage', [
+                ['heritage', 'Mud-brick house', 'A restored house in AlUla Old Town.', 'بيت طيني', 'بيت مرمم في البلدة القديمة بالعلا.'],
+                ['location', 'Walk to the old town', 'Lanes, cafés and the night market on foot.', 'مشيًا للبلدة القديمة', 'الأزقة والمقاهي والسوق الليلي سيرًا على الأقدام.'],
+                ['value', 'Good value', 'The lowest rates in AlUla.', 'قيمة جيدة', 'أقل الأسعار في العلا.'],
+            ]],
+            'Asir Highlands Lodge' => ['mountain', [
+                ['mountain', 'Above the clouds', 'At 3,000 metres in Al Souda, cool even in August.', 'فوق السحاب', 'على ارتفاع 3000 متر في السودة، معتدل حتى في أغسطس.'],
+                ['view', 'Fireplace lounge', 'A wood fire and mountain views on foggy evenings.', 'صالة بمدفأة', 'نار حطب وإطلالة جبلية في أمسيات الضباب.'],
+                ['transfer', 'Rijal Almaa trips', 'Day trips to the painted stone village.', 'رحلات رجال ألمع', 'رحلات يومية إلى القرية الحجرية الملونة.'],
+            ]],
+            'Fog Valley Inn' => ['mountain', [
+                ['mountain', 'Valley views', 'Rooms look over Al Habala\'s cliffs.', 'إطلالة على الوادي', 'غرف تطل على جبال الحبلة.'],
+                ['family', 'For families', 'Connecting rooms and a garden.', 'مناسب للعائلات', 'غرف متصلة وحديقة.'],
+                ['value', 'Fair price', 'Mid-range rates in the summer season.', 'سعر مناسب', 'أسعار متوسطة في موسم الصيف.'],
+            ]],
+            'Khobar Bay Hotel' => ['business', [
+                ['view', 'Corniche views', 'Rooms facing the Gulf and the Khobar corniche.', 'إطلالة على الكورنيش', 'غرف تطل على الخليج وكورنيش الخبر.'],
+                ['transfer', 'Bahrain day trips', 'A driver for the King Fahd Causeway.', 'رحلات للبحرين', 'سائق لعبور جسر الملك فهد.'],
+                ['business', 'Near the offices', 'Close to the Dhahran business district.', 'قرب المكاتب', 'قريب من منطقة أعمال الظهران.'],
+            ]],
+            'Dhahran Executive Residences' => ['city_lux', [
+                ['business', 'Executive floors', 'Lounge access, meeting rooms and a business centre.', 'طوابق تنفيذية', 'دخول الصالة وقاعات اجتماعات ومركز أعمال.'],
+                ['heritage', 'Next to Ithra', 'The King Abdulaziz Center for World Culture is minutes away.', 'بجوار إثراء', 'مركز الملك عبدالعزيز الثقافي العالمي على بعد دقائق.'],
+                ['pool', 'Indoor pool', 'Heated pool and gym open all year.', 'مسبح داخلي', 'مسبح دافئ ونادٍ رياضي طوال العام.'],
+            ]],
+            'Coral Atoll Villas' => ['overwater', [
+                ['beach', 'Villas over the reef', 'Each villa has steps down to the lagoon.', 'فلل فوق الشعاب', 'لكل فيلا درج ينزل إلى البحيرة مباشرة.'],
+                ['transfer', 'Seaplane arrival', 'A seaplane from the mainland lands at the jetty.', 'الوصول بالطائرة المائية', 'طائرة مائية من البر تهبط عند الرصيف.'],
+                ['star', 'Private reef dives', 'Dive guides and boats for villa guests only.', 'غوص خاص', 'مرشدو غوص وقوارب لضيوف الفلل فقط.'],
+                ['dining', 'Private chef', 'Dinner cooked on your deck.', 'طاهٍ خاص', 'عشاء يُطهى على سطح فيلتك.'],
+            ]],
+            'Umluj Lagoon Resort' => ['beach', [
+                ['beach', 'Calm lagoon', 'Shallow, clear water that is safe for children.', 'بحيرة هادئة', 'مياه ضحلة وصافية آمنة للأطفال.'],
+                ['star', 'Discover diving', 'Try-dives and snorkelling from the resort beach.', 'تجربة الغوص', 'تجربة غوص وغطس سطحي من شاطئ المنتجع.'],
+                ['family', 'Kids club', 'Daily activities for children aged 4 to 12.', 'نادي الأطفال', 'أنشطة يومية للأطفال من 4 إلى 12 سنة.'],
+            ]],
+            'Disah Canyon Camp' => ['desert_camp', [
+                ['desert', 'In the canyon', 'Tents between granite walls and palm springs.', 'داخل الأخدود', 'خيام بين جدران الجرانيت وعيون النخيل.'],
+                ['mountain', 'Guided hikes', '4x4 tours and hikes to the springs.', 'جولات مرشدة', 'جولات بالدفع الرباعي ومشي إلى العيون.'],
+                ['view', 'Dark skies', 'Clear nights for stargazing.', 'سماء صافية', 'ليالٍ صافية لرصد النجوم.'],
+            ]],
+            'Tabuk City Hotel' => ['mid', [
+                ['location', 'City centre', 'Near the castle and the main market.', 'وسط المدينة', 'قرب القلعة والسوق الرئيسي.'],
+                ['transfer', 'Trip planning', 'The desk books drivers for Wadi Disah and Jabal Al-Lawz.', 'تخطيط الرحلات', 'يحجز الاستقبال سائقين لوادي الديسة وجبل اللوز.'],
+                ['parking', 'Free parking', 'On-site parking.', 'مواقف مجانية', 'مواقف في الموقع.'],
+            ]],
+        ];
+    }
+
+    /**
+     * Gallery for a hotel: drawn from the pools of its style, starting at a different photo for each hotel.
+     *
+     * @return list<string>
+     */
+    public static function gallery(string $hotelName): array
+    {
+        $style = self::profiles()[$hotelName][0] ?? 'mid';
+        $seed = crc32($hotelName);
+        $used = [];
+        foreach (self::RECIPES[$style] as $i => $pool) {
+            $photos = self::POOLS[$pool];
+            for ($try = 0; $try < count($photos); $try++) {
+                $id = $photos[($seed + $i * 3 + $try) % count($photos)];
+                if (!in_array($id, $used, true)) {
+                    $used[] = $id;
+                    break;
+                }
+            }
+        }
+
+        return array_map(self::photo(...), $used);
+    }
+
+    /** @return list<array{icon: string, title: string, title_ar: string, text: string, text_ar: string}> */
+    public static function highlights(string $hotelName): array
+    {
+        return array_map(static fn (array $h) => ['icon' => $h[0], 'title' => $h[1], 'title_ar' => $h[3], 'text' => $h[2], 'text_ar' => $h[4]],
+            self::profiles()[$hotelName][1] ?? []);
+    }
+
+
     /** @return list<array<string, mixed>> */
     public static function destinations(): array
     {
@@ -263,6 +489,8 @@ final class DemoCatalog
                 'description_ar' => $descriptionAr,
                 'star_rating' => $stars,
                 'cover_image' => self::photo($photo),
+                'gallery' => self::gallery($name),
+                'highlights' => self::highlights($name),
                 'latitude' => $lat,
                 'longitude' => $lng,
                 'phone' => '+9661' . str_pad((string) (crc32($name) % 100000000), 8, '0', STR_PAD_LEFT),

@@ -1,5 +1,5 @@
 <?php /** Inner page header in the template's hero-wrap-2 style. Vars: $heading, $crumb, ?$image, ?$sub */ ?>
-<section class="hero-wrap hero-wrap-2" style="background-image: url('<?= e(image_url($image ?? null, 'assets/img/demo/image_2.jpg', 1920)) ?>');" data-stellar-background-ratio="0.5">
+<section class="hero-wrap hero-wrap-2" style="background-image: url('<?= e(image_url($image ?? null, 'assets/img/demo/image_2.jpg', 2400)) ?>');" data-stellar-background-ratio="0.5">
     <div class="overlay"></div>
     <div class="container">
         <div class="row no-gutters slider-text align-items-end justify-content-center">

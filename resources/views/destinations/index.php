@@ -5,7 +5,7 @@
         <div class="nz-dest-grid">
             <?php foreach ($destinations as $d): ?>
                 <a class="nz-dest ftco-animate" href="<?= e(route('destinations.show', ['slug' => $d['slug']])) ?>">
-                    <span class="nz-dest-img"><img src="<?= e(image_url($d['image'], '', 760)) ?>" alt="" loading="lazy"></span>
+                    <span class="nz-dest-img"><img src="<?= e(image_url($d['image'], '', 960)) ?>" srcset="<?= e(image_srcset($d['image'], [640, 960, 1440])) ?>" sizes="(min-width: 992px) 33vw, 100vw" alt="" loading="lazy"></span>
                     <span class="nz-dest-body">
                         <span class="nz-muted small"><?= e($d['region']) ?></span>
                         <strong><?= e($d['label']) ?></strong>

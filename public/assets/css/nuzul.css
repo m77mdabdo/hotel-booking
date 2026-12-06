@@ -235,7 +235,6 @@ html[dir="rtl"] .bo-nav a[aria-current="page"] { box-shadow: inset -3px 0 0 var(
 .nz-bookbox { padding: 24px; margin-bottom: 24px; background: #fff; border: 1px solid var(--nz-line); border-radius: 14px; box-shadow: 0 12px 32px -24px rgba(23, 33, 43, .45); }
 .nz-bookbox label { color: var(--nz-muted); }
 .nz-bookbox .btn { width: 100%; }
-@media (min-width: 992px) { .nz-bookbox { margin-top: -96px; position: relative; z-index: 2; } }
 .nz-hotel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .nz-hotel-head .nz-stars { font-size: 14px; }
 .nz-policies { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px 24px; margin: 20px 0; padding: 18px 0; border-block: 1px solid var(--nz-line); }
@@ -293,3 +292,109 @@ html[dir="rtl"] .nz-starinput { flex-direction: row-reverse; }
 .nz-points strong { font-family: "Marcellus", serif; font-weight: 400; font-size: 48px; color: inherit; line-height: 1.1; }
 .nz-points > div:first-child strong { color: #fff; }
 @media (max-width: 575.98px) { .nz-points { grid-template-columns: 1fr; } }
+
+
+/* Hotel page --------------------------------------------------------------------
+   One orchestrated moment: the photo mosaic settles in on load. Everything else is still. */
+.nz-hotel-top { padding: 28px 0 8px; background: #fff; }
+.nz-crumbs { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; color: var(--nz-muted); margin-bottom: 14px; }
+.nz-crumbs a { color: var(--nz-muted); }
+.nz-crumbs a::after { content: "/"; margin-inline-start: 6px; color: rgba(23, 33, 43, .3); }
+.nz-crumbs a:hover { color: var(--nz-teal); }
+.nz-crumbs [aria-current] { color: var(--nz-ink); }
+.nz-hotel-title { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: 20px; }
+.nz-hotel-title h1 { font-size: clamp(30px, 4vw, 46px); line-height: 1.1; margin: 6px 0 8px; }
+.nz-hotel-title-side { display: flex; align-items: center; gap: 24px; }
+.nz-scorechip { display: inline-flex; align-items: center; gap: 10px; color: var(--nz-ink); }
+.nz-scorechip:hover { color: var(--nz-teal); }
+.nz-scorechip b { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px 12px 12px 4px; background: var(--nz-teal); color: #fff; font-size: 18px; font-weight: 600; }
+[dir="rtl"] .nz-scorechip b { border-radius: 12px 12px 4px 12px; }
+.nz-scorechip span { display: flex; flex-direction: column; font-weight: 500; line-height: 1.25; }
+.nz-scorechip small { color: var(--nz-muted); font-weight: 400; }
+.nz-fromprice strong { font-size: 22px; color: var(--nz-ink); font-weight: 600; }
+.nz-fromprice small { color: var(--nz-muted); }
+
+.nz-mosaic { position: relative; display: grid; gap: 8px; height: min(62vh, 560px); min-height: 340px; border-radius: 16px; overflow: hidden; }
+.nz-mosaic-5 { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.nz-mosaic-5 .nz-mosaic-tile:first-child { grid-row: 1 / 3; }
+.nz-mosaic-4 { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.nz-mosaic-4 .nz-mosaic-tile:first-child { grid-row: 1 / 3; }
+.nz-mosaic-4 .nz-mosaic-tile:nth-child(4) { grid-column: 2 / 4; }
+.nz-mosaic-3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+.nz-mosaic-3 .nz-mosaic-tile:first-child { grid-row: 1 / 3; }
+.nz-mosaic-2 { grid-template-columns: 1fr 1fr; }
+.nz-mosaic-1 { grid-template-columns: 1fr; }
+.nz-mosaic-tile { position: relative; padding: 0; border: 0; overflow: hidden; background: #e9e4da; cursor: zoom-in; animation: nz-tile-in .9s var(--nz-ease) both; animation-delay: calc(var(--i) * 70ms); }
+.nz-mosaic-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s var(--nz-ease), filter .3s ease; }
+.nz-mosaic-tile:hover img, .nz-mosaic-tile:focus-visible img { transform: scale(1.04); filter: brightness(1.04); }
+.nz-mosaic-tile:focus-visible { outline: 3px solid var(--nz-gold); outline-offset: -3px; }
+.nz-mosaic-all { position: absolute; inset-inline-end: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .94); color: var(--nz-ink); font-weight: 500; font-size: 14px; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .45); transition: background-color .2s ease; }
+.nz-mosaic-all:hover { background: #fff; }
+@keyframes nz-tile-in { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+@media (max-width: 767.98px) {
+  .nz-mosaic, .nz-mosaic-5, .nz-mosaic-4, .nz-mosaic-3 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 90px; height: 360px; border-radius: 12px; }
+  .nz-mosaic .nz-mosaic-tile:first-child { grid-column: 1 / 3; grid-row: 1; }
+  .nz-mosaic .nz-mosaic-tile:nth-child(n+4) { display: none; }
+}
+
+.nz-subnav { position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, .96); border-bottom: 1px solid var(--nz-line); backdrop-filter: saturate(1.4) blur(8px); }
+.nz-subnav .container { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.nz-subnav a { padding: 16px 14px; color: var(--nz-muted); font-weight: 500; white-space: nowrap; border-bottom: 2px solid transparent; transition: color .2s ease, border-color .2s ease; }
+.nz-subnav a:hover { color: var(--nz-ink); border-color: var(--nz-line); }
+.nz-subnav .nz-subnav-cta { margin-inline-start: auto; color: var(--nz-teal); }
+.nz-subnav .nz-subnav-cta:hover { border-color: var(--nz-teal); }
+[id="overview"], [id="rooms"], [id="location"], [id="reviews"], [id="book"] { scroll-margin-top: 64px; }
+
+.nz-h2 { font-size: 30px; margin: 0 0 14px; }
+.nz-highlights { list-style: none; padding: 0; margin: 0 0 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.nz-highlights li { display: flex; gap: 14px; padding: 18px; border: 1px solid var(--nz-line); border-radius: 12px; background: #fff; }
+.nz-highlights strong { display: block; color: var(--nz-ink); font-weight: 600; margin-bottom: 2px; }
+.nz-highlights p { margin: 0; color: var(--nz-muted); font-size: 15px; line-height: 1.6; }
+.nz-highlight-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--nz-sand); color: var(--nz-teal-deep); font-size: 17px; }
+
+.nz-standout { margin: 28px 0 8px; padding: 24px 28px; border-radius: 14px; background: var(--nz-sand); }
+.nz-standout-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--nz-muted); font-size: 14px; margin-bottom: 12px; }
+.nz-standout-tags span { padding: 3px 10px; border-radius: 999px; background: #fff; color: var(--nz-teal-deep); font-weight: 500; }
+.nz-standout blockquote { margin: 0; padding: 0; border: 0; font-style: normal; }
+.nz-standout blockquote p::before { content: "“"; display: block; height: 22px; font-size: 52px; line-height: 1; color: var(--nz-gold); }
+.nz-standout blockquote p { font-family: "Marcellus", "Playfair Display", serif; font-size: 20px; line-height: 1.6; color: var(--nz-ink); margin: 0 0 10px; }
+[dir="rtl"] .nz-standout blockquote p { font-family: "El Messiri", "Tajawal", serif; }
+.nz-standout footer { color: var(--nz-muted); font-size: 14px; }
+
+@media (min-width: 992px) { .nz-bookbox { position: sticky; top: 76px; } }
+.nz-bookbox .btn { width: 100%; }
+.nz-bookbox-notes { list-style: none; padding: 0; margin: 16px 0 0; font-size: 13px; color: var(--nz-muted); }
+.nz-bookbox-notes li { display: flex; gap: 8px; align-items: baseline; margin-top: 6px; }
+.nz-bookbox-notes .fa { color: var(--nz-teal); }
+.nz-citymap-lg { height: 380px; }
+.nz-nearby { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.nz-nearby li { display: flex; gap: 10px; align-items: baseline; padding: 10px 14px; background: #fff; border-radius: 10px; border: 1px solid var(--nz-line); }
+.nz-nearby .fa { color: var(--nz-gold); }
+.nz-room-img { position: relative; overflow: hidden; }
+.nz-room-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.nz-noscroll { overflow: hidden; }
+.nz-lightbox { position: fixed; inset: 0; z-index: 2000; display: grid; grid-template-columns: 64px 1fr 64px; grid-template-rows: 1fr auto; align-items: center; background: rgba(12, 17, 22, .96); opacity: 0; transition: opacity .2s ease; }
+.nz-lightbox.is-open { opacity: 1; }
+.nz-lightbox[hidden] { display: none; }
+.nz-lightbox-stage { grid-column: 2; margin: 0; height: calc(100vh - 120px); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.nz-lightbox-stage img { max-width: 100%; max-height: calc(100% - 32px); object-fit: contain; border-radius: 6px; opacity: 0; transform: scale(.985); transition: opacity .35s ease, transform .5s var(--nz-ease); }
+.nz-lightbox-stage img.is-in { opacity: 1; transform: none; }
+.nz-lightbox-stage figcaption { margin-top: 10px; color: rgba(255, 255, 255, .7); font-size: 13px; }
+.nz-lightbox-nav, .nz-lightbox-close { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; font-size: 18px; transition: background-color .2s ease; justify-self: center; }
+.nz-lightbox-nav:hover, .nz-lightbox-close:hover { background: rgba(255, 255, 255, .22); }
+.nz-lightbox-nav:focus-visible, .nz-lightbox-close:focus-visible, .nz-lightbox-strip button:focus-visible { outline: 2px solid var(--nz-gold); outline-offset: 2px; }
+.nz-lightbox-close { position: absolute; top: 16px; inset-inline-end: 16px; }
+.nz-lightbox-prev { grid-column: 1; grid-row: 1; }
+.nz-lightbox-next { grid-column: 3; grid-row: 1; }
+.nz-lightbox-strip { grid-column: 1 / 4; display: flex; gap: 6px; justify-content: center; padding: 10px 16px 18px; overflow-x: auto; }
+.nz-lightbox-strip button { flex: none; width: 72px; height: 48px; padding: 0; border: 2px solid transparent; border-radius: 6px; overflow: hidden; background: none; opacity: .55; transition: opacity .2s ease, border-color .2s ease; }
+.nz-lightbox-strip button[aria-current="true"] { opacity: 1; border-color: #fff; }
+.nz-lightbox-strip img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 767.98px) { .nz-lightbox { grid-template-columns: 44px 1fr 44px; } .nz-lightbox-nav { width: 38px; height: 38px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .nz-mosaic-tile { animation: none; }
+  .nz-mosaic-tile img, .nz-lightbox, .nz-lightbox-stage img { transition: none; }
+  .nz-mosaic-tile:hover img { transform: none; }
+}

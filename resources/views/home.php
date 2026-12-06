@@ -7,7 +7,7 @@ $starTotals = [];
     <div class="nz-hero-slides" aria-hidden="true">
         <?php foreach ($heroes as $i => $d): ?>
             <figure class="nz-hero-slide<?= $i === 0 ? ' is-active' : '' ?>" data-caption="<?= e($d['label']) ?>">
-                <img src="<?= e(image_url($d['image'], '', 1920)) ?>" alt="" <?= $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
+                <img src="<?= e(image_url($d['image'], '', 2048)) ?>" srcset="<?= e(image_srcset($d['image'], [1280, 1920, 2560, 3200])) ?>" sizes="100vw" alt="" <?= $i === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
             </figure>
         <?php endforeach ?>
     </div>
@@ -31,7 +31,7 @@ $starTotals = [];
         <div class="nz-mosaic">
             <?php foreach (array_slice($destinations, 0, 5) as $i => $d): ?>
                 <a class="nz-tile<?= $i === 0 ? ' nz-tile-lg' : '' ?> ftco-animate" href="<?= e(route('destinations.show', ['slug' => $d['slug']])) ?>">
-                    <img src="<?= e(image_url($d['image'], '', $i === 0 ? 1200 : 640)) ?>" alt="" loading="lazy">
+                    <img src="<?= e(image_url($d['image'], '', $i === 0 ? 1440 : 800)) ?>" srcset="<?= e(image_srcset($d['image'], $i === 0 ? [960, 1440, 2048] : [640, 960, 1440])) ?>" sizes="<?= $i === 0 ? '50vw' : '25vw' ?>" alt="" loading="lazy">
                     <span class="nz-tile-text">
                         <strong><?= e($d['label']) ?></strong>
                         <span><?= e($d['tagline']) ?></span>
