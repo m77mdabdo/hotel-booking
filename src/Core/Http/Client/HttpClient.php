@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Payment\Infrastructure;
+namespace App\Core\Http\Client;
 
 interface HttpClient
 {

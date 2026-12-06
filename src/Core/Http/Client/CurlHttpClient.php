@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Modules\Payment\Infrastructure;
+namespace App\Core\Http\Client;
 
-use App\Modules\Payment\Application\PaymentFailed;
+use RuntimeException;
 
 final class CurlHttpClient implements HttpClient
 {
@@ -12,7 +12,7 @@ final class CurlHttpClient implements HttpClient
     {
         $handle = curl_init($url);
         if ($handle === false) {
-            throw new PaymentFailed('Could not initialise HTTP client.');
+            throw new RuntimeException('Could not initialise HTTP client.');
         }
 
         $headerLines = [];
@@ -38,7 +38,7 @@ final class CurlHttpClient implements HttpClient
         curl_close($handle);
 
         if ($response === false) {
-            throw new PaymentFailed('Payment provider unreachable: ' . $error);
+            throw new RuntimeException('HTTP request failed: ' . $error);
         }
 
         return ['status' => $status, 'body' => (string) $response];

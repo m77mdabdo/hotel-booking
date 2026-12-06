@@ -9,6 +9,9 @@ final class Request
     /** @var array<string, mixed> Route parameters and values set by middleware. */
     private array $attributes = [];
 
+    /** Raw request body; read lazily from php://input for real requests. */
+    private ?string $content = null;
+
     /**
      * @param array<string, mixed> $query
      * @param array<string, mixed> $body
@@ -80,6 +83,34 @@ final class Request
             $isRead ? [] : $params,
             $server + ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_USER_AGENT' => 'test'],
         );
+    }
+
+    /** Builds a request with a raw body (JSON webhooks in tests and tools). */
+    public static function createRaw(string $method, string $uri, string $content, array $server = []): self
+    {
+        $request = self::create($method, $uri, [], $server);
+        $request->content = $content;
+
+        return $request;
+    }
+
+    /** The exact bytes that were sent — needed to verify webhook signatures. */
+    public function content(): string
+    {
+        return $this->content ??= (string) file_get_contents('php://input');
+    }
+
+    /** @return array<string, string> lower-cased header name => value */
+    public function headers(): array
+    {
+        $headers = [];
+        foreach ($this->server as $key => $value) {
+            if (is_string($value) && str_starts_with((string) $key, 'HTTP_')) {
+                $headers[strtolower(str_replace('_', '-', substr((string) $key, 5)))] = $value;
+            }
+        }
+
+        return $headers;
     }
 
     public function method(): string

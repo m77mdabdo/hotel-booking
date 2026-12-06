@@ -127,7 +127,7 @@ final class Application
 
         $c->set(Queue::class, fn (Container $c) => match ($config->get('queue.driver')) {
             'database' => $c->get(DatabaseQueue::class),
-            default => new SyncQueue($c),
+            default => new SyncQueue($c, $c->get(Logger::class)),
         });
 
         $c->set(UrlGenerator::class, fn (Container $c) => new UrlGenerator(
