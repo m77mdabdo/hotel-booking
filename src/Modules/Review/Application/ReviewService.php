@@ -120,7 +120,7 @@ final class ReviewService
     public function published(int $hotelId, int $limit = 6, ?int $beforeId = null): array
     {
         return $this->db->select(
-            'SELECT r.*, u.name AS guest_name, b.check_in, b.nights, rt.name AS room_type_name
+            'SELECT r.*, u.name AS guest_name, b.check_in, b.nights, rt.name AS room_type_name, rt.name_ar AS room_type_name_ar
              FROM reviews r JOIN users u ON u.id = r.user_id JOIN bookings b ON b.id = r.booking_id JOIN room_types rt ON rt.id = b.room_type_id
              WHERE r.hotel_id = ? AND r.is_hidden = 0' . ($beforeId !== null ? ' AND r.id < ?' : '') . ' ORDER BY r.id DESC LIMIT ?',
             $beforeId !== null ? [$hotelId, $beforeId, $limit] : [$hotelId, $limit],

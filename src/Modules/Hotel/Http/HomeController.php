@@ -42,7 +42,7 @@ final class HomeController
                 true,
             ),
             'offers' => $this->db->select(
-                "SELECT p.code, p.description, p.discount_type, p.discount_value, p.min_nights, h.name AS hotel, h.slug
+                "SELECT p.code, p.description, p.discount_type, p.discount_value, p.min_nights, h.name AS hotel, h.name_ar AS hotel_ar, h.slug
                  FROM promo_codes p LEFT JOIN hotels h ON h.id = p.hotel_id
                  WHERE p.is_active = 1 AND (p.ends_on IS NULL OR p.ends_on >= CURDATE()) AND (p.max_uses IS NULL OR p.uses < p.max_uses)
                  ORDER BY p.hotel_id IS NULL DESC, p.id LIMIT 3",

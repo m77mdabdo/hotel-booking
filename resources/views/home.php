@@ -106,7 +106,7 @@ $starTotals = [];
                     <div class="nz-offer">
                         <strong class="nz-offer-value"><?= e($o['discount_type'] === 'percent' ? __(':value% off', ['value' => (int) $o['discount_value']]) : __(':amount off', ['amount' => money((int) $o['discount_value'])])) ?></strong>
                         <p><?= e(__((string) $o['description'])) ?></p>
-                        <p class="nz-muted small mb-2"><?= e($o['hotel'] ? __('At :hotel', ['hotel' => $o['hotel']]) : __('At every hotel on Nuzul')) ?></p>
+                        <p class="nz-muted small mb-2"><?= e($o['hotel'] ? __('At :hotel', ['hotel' => locale() === 'ar' && !empty($o['hotel_ar']) ? $o['hotel_ar'] : $o['hotel']]) : __('At every hotel on Nuzul')) ?></p>
                         <code class="nz-code" data-copy="<?= e($o['code']) ?>"><?= e($o['code']) ?></code>
                     </div>
                 </div>

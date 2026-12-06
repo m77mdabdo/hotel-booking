@@ -52,7 +52,7 @@ final class DemoCatalog
                 'Al Khobar is the leisure side of the Eastern Province: a long corniche, cafés on Prince Turki Street and the King Fahd Causeway to Bahrain. Business travellers stay near Dhahran.',
                 'الخبر واجهة الترفيه في المنطقة الشرقية: كورنيش طويل، ومقاهٍ في شارع الأمير تركي، وجسر الملك فهد إلى البحرين. يفضّل رجال الأعمال الإقامة قرب الظهران.',
                 ['Khobar Corniche', 'Ithra (King Abdulaziz Center)', 'King Fahd Causeway']],
-            ['red-sea', 'Red Sea Coast', 'Tabuk Region', 25.0215, 37.2685, '1755545414327-36524febb5b6',
+            ['red-sea', 'Red Sea Coast', 'Tabuk Region', 25.0215, 37.2685, '1755545760275-abd2f1b8ed2c',
                 'Island resorts, reefs and private beaches', 'منتجعات الجزر والشعاب المرجانية والشواطئ الخاصة',
                 'The Red Sea coast north of Umluj is the kingdom\'s newest resort area: overwater villas, untouched reefs and seaplane transfers. Most resorts are all-villa and adults-friendly.',
                 'ساحل البحر الأحمر شمال أملج أحدث وجهة منتجعات في المملكة: فلل فوق الماء، وشعاب مرجانية بكر، وتنقّل بالطائرات المائية. معظم المنتجعات فلل خاصة.',

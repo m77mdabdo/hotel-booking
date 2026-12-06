@@ -917,4 +917,8 @@ return [
     '1 queen + 2 single beds' => 'سرير مزدوج وسريران مفردان', '1 single bed' => 'سرير مفرد', '1 king bed + daybed' => 'سرير كبير وأريكة نهارية', '2 king beds + 2 singles' => 'سريران كبيران وسريران مفردان', '2 king beds + sofa bed' => 'سريران كبيران وأريكة سرير', '1 king + sofa bed' => 'سرير كبير وأريكة سرير',
     '1 king + 1 single bed' => 'سرير كبير وسرير مفرد', '4 single beds' => 'أربعة أسرّة مفردة', '2 queen beds + 2 singles' => 'سريران مزدوجان وسريران مفردان', '1 king + 3 single beds' => 'سرير كبير وثلاثة أسرّة مفردة', '2 queen beds + sofa bed' => 'سريران مزدوجان وأريكة سرير', '3 king beds' => 'ثلاثة أسرّة كبيرة', '2 single beds' => 'سريران مفردان',
     'Booking' => 'حجز', 'Partner' => 'شريك', 'Billing' => 'الفوترة', 'Other' => 'أخرى',
+    // Demo promo descriptions
+    'Welcome offer: 10% off your first stay' => 'عرض الترحيب: خصم 10٪ على إقامتك الأولى',
+    'SAR 150 off weekend stays of two nights or more' => 'خصم 150 ر.س على إقامات نهاية الأسبوع لليلتين أو أكثر',
+    'Red Sea season: 15% off three nights or more' => 'موسم البحر الأحمر: خصم 15٪ على ثلاث ليالٍ أو أكثر',
 ];

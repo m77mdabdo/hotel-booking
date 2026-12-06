@@ -7,25 +7,6 @@ $pricing = App\Modules\Hotel\Application\ExtrasService::PRICING;
 ?>
 <?= $this->insert('partials/page-hero', ['heading' => $hotel->displayName(), 'crumb' => __($hotel->city), 'image' => $hotel->coverImage, 'sub' => trim(($hotel->district ? __($hotel->district) . ', ' : '') . __($hotel->city))]) ?>
 
-<section class="ftco-section ftco-book ftco-no-pt ftco-no-pb">
-    <div class="container">
-        <div class="row justify-content-end">
-            <div class="col-lg-4">
-                <form method="get" action="<?= e(route('hotels.show', ['slug' => $hotel->slug])) ?>#rooms" class="appointment-form nz-bookbox">
-                    <h3 class="mb-3"><?= e(__('Check availability')) ?></h3>
-                    <div class="row">
-                        <div class="col-md-12"><div class="form-group"><label class="text-white-50 small mb-1" for="h-in"><?= e(__('Check-in')) ?></label><input type="date" id="h-in" name="check_in" class="form-control" min="<?= e($today) ?>" value="<?= e($stay?->checkInString() ?? '') ?>" data-check-in required></div></div>
-                        <div class="col-md-12"><div class="form-group"><label class="text-white-50 small mb-1" for="h-out"><?= e(__('Check-out')) ?></label><input type="date" id="h-out" name="check_out" class="form-control" min="<?= e($today) ?>" value="<?= e($stay?->checkOutString() ?? '') ?>" data-check-out required></div></div>
-                        <div class="col-md-12"><div class="form-group"><div class="form-field"><div class="select-wrap"><div class="icon"><span class="fa fa-chevron-down"></span></div>
-                            <select name="guests" class="form-control" aria-label="<?= e(__('Guests')) ?>"><?php for ($g = 1; $g <= 8; $g++): ?><option value="<?= $g ?>"<?= selected($g, $guests) ?>><?= e(__n(':count guest|:count guests', $g)) ?></option><?php endfor ?></select>
-                        </div></div></div></div>
-                        <div class="col-md-12"><div class="form-group mb-0"><input type="submit" value="<?= e(__('Check availability')) ?>" class="btn btn-primary py-3 px-4"></div></div>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</section>
 
 <section class="nz-section pt-4">
     <div class="container">
@@ -60,6 +41,15 @@ $pricing = App\Modules\Hotel\Application\ExtrasService::PRICING;
                 <?php endif ?>
             </div>
             <div class="col-lg-5">
+                <form method="get" action="<?= e(route('hotels.show', ['slug' => $hotel->slug])) ?>#rooms" class="nz-bookbox">
+                    <h2 class="nz-h3 mb-3"><?= e(__('Check availability')) ?></h2>
+                    <div class="row">
+                        <div class="col-md-12"><div class="form-group"><label class="small mb-1" for="h-in"><?= e(__('Check-in')) ?></label><input type="date" id="h-in" name="check_in" class="form-control" min="<?= e($today) ?>" value="<?= e($stay?->checkInString() ?? '') ?>" data-check-in required></div></div>
+                        <div class="col-md-12"><div class="form-group"><label class="small mb-1" for="h-out"><?= e(__('Check-out')) ?></label><input type="date" id="h-out" name="check_out" class="form-control" min="<?= e($today) ?>" value="<?= e($stay?->checkOutString() ?? '') ?>" data-check-out required></div></div>
+                        <div class="col-md-12"><div class="form-group"><label class="small mb-1" for="h-guests"><?= e(__('Guests')) ?></label><select name="guests" id="h-guests" class="form-control"><?php for ($g = 1; $g <= 8; $g++): ?><option value="<?= $g ?>"<?= selected($g, $guests) ?>><?= e(__n(':count guest|:count guests', $g)) ?></option><?php endfor ?></select></div></div>
+                        <div class="col-md-12"><div class="form-group mb-0"><input type="submit" value="<?= e(__('Check availability')) ?>" class="btn btn-primary py-3 px-4"></div></div>
+                    </div>
+                </form>
                 <?php if ($hotel->latitude !== null): ?>
                     <div class="nz-citymap" data-city-map data-center="<?= e((string) json_encode([$hotel->latitude, $hotel->longitude])) ?>"
                          data-hotels="<?= e((string) json_encode([['name' => $hotel->displayName(), 'stars' => $hotel->starRating, 'rating' => $hotel->rating, 'lat' => $hotel->latitude, 'lng' => $hotel->longitude, 'price' => null, 'image' => null, 'url' => '#rooms']], JSON_UNESCAPED_UNICODE)) ?>"
@@ -150,7 +140,7 @@ $pricing = App\Modules\Hotel\Application\ExtrasService::PRICING;
                     <article class="nz-review">
                         <header>
                             <span class="nz-rating"><b class="num"><?= (int) $r['rating'] ?>.0</b></span>
-                            <div><strong><?= e($r['title']) ?></strong><span class="nz-muted small"><?= e($r['guest_name']) ?> · <?= e(fdate((string) $r['check_in'], 'M Y')) ?> · <?= e($r['room_type_name']) ?></span></div>
+                            <div><strong><?= e($r['title']) ?></strong><span class="nz-muted small"><?= e($r['guest_name']) ?> · <?= e(fdate((string) $r['check_in'], 'M Y')) ?> · <?= e(locale() === 'ar' && !empty($r['room_type_name_ar']) ? $r['room_type_name_ar'] : $r['room_type_name']) ?></span></div>
                         </header>
                         <p><?= e($r['body']) ?></p>
                         <?php if ($r['reply']): ?>

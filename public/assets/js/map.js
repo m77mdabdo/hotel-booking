@@ -118,6 +118,9 @@
       mk.addTo(cityLayer);
       markers[c.slug] = mk;
     });
+    app.querySelectorAll('[data-city]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-city') === state.city));
+    });
   }
 
   function renderHotels(data) {

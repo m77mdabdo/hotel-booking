@@ -214,13 +214,17 @@ final class DemoSeeder
         $texts = [
             5 => [['Better than the photos', 'Spotless room, fast check-in and the staff remembered our names by the second day. Breakfast had real Saudi dishes, not just a generic buffet.'],
                   ['إقامة ممتازة', 'الغرفة نظيفة جدًا والاستقبال سريع، والموظفون متعاونون. الإفطار فيه أطباق سعودية حقيقية. سأعود بالتأكيد.'],
-                  ['Worth every riyal', 'Quiet at night, great water pressure, and they arranged a late check-out without any fuss. The location saved us a lot of taxi time.']],
+                  ['Worth every riyal', 'Quiet at night, great water pressure, and they arranged a late check-out without any fuss. The location saved us a lot of taxi time.'],
+                  ['يستاهل كل ريال', 'هدوء تام في الليل، وسمحوا لنا بتأخير المغادرة بدون أي تعقيد. الموقع وفّر علينا مشاوير كثيرة.'],
+                  ['ضيافة سعودية أصيلة', 'استقبلونا بالقهوة والتمر، والجناح واسع ومناسب للعائلة. الأطفال استمتعوا بالمسبح كثيرًا.']],
             4 => [['Very good, small details to fix', 'Comfortable bed and a great view. The Wi-Fi dropped a couple of times in the evening, but the front desk moved us to another floor when we asked.'],
                   ['تجربة جيدة', 'الموقع ممتاز والغرفة مريحة. وقت الانتظار عند تسجيل الدخول كان طويلًا قليلًا، لكن الخدمة بعد ذلك كانت رائعة.'],
-                  ['Good value for the area', 'Clean and well run. Parking was easy and the room was bigger than expected for the price.']],
+                  ['Good value for the area', 'Clean and well run. Parking was easy and the room was bigger than expected for the price.'],
+                  ['سعر مناسب للمنطقة', 'الفندق نظيف ومرتب، والمواقف متوفرة، والغرفة أكبر مما توقعت مقابل السعر.']],
             3 => [['Fine for a short stay', 'Room was clean and the location is convenient, but the soundproofing is weak and the breakfast choice is limited.'],
                   ['مقبول', 'الموقع جيد والسعر مناسب، لكن الغرفة صغيرة والتكييف كان مزعجًا في الليل.']],
-            2 => [['Expected more', 'Check-in took 40 minutes and the room smelled of smoke. Staff were polite and offered a different room, which was better.']],
+            2 => [['توقعت أفضل', 'تسجيل الدخول أخذ وقتًا طويلًا والغرفة فيها رائحة دخان. الموظفون كانوا مهذبين ونقلونا لغرفة أفضل.'],
+                  ['Expected more', 'Check-in took 40 minutes and the room smelled of smoke. Staff were polite and offered a different room, which was better.']],
         ];
 
         $today = $this->clock->now()->setTime(0, 0);

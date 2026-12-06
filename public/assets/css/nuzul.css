@@ -98,6 +98,8 @@ h1, h2, h3, .nz-h3 { font-family: "Marcellus", "Playfair Display", serif; font-w
 .nz-mapapp-city h2 { font-size: 28px; margin: 0; }
 .nz-starchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
 .nz-starchips .fa { color: var(--nz-gold); font-size: 11px; }
+.nz-citylist button[aria-pressed="true"] { background: var(--nz-teal-deep, #0a5458); color: #fff; border-color: transparent; }
+.nz-citylist button[aria-pressed="true"] .num { color: rgba(255, 255, 255, .75); }
 .nz-starchips button[aria-pressed="true"] { background: var(--nz-ink); color: #fff; border-color: var(--nz-ink); }
 .nz-starchips button[aria-pressed="true"] .num { color: rgba(255, 255, 255, .7); }
 .nz-starchips button:disabled { opacity: .4; cursor: default; }
@@ -230,8 +232,10 @@ html[dir="rtl"] .bo-nav a[aria-current="page"] { box-shadow: inset -3px 0 0 var(
 .nz-legal { max-width: 760px; }
 
 /* Hotel page */
-.nz-bookbox { margin-top: -250px; }
-@media (max-width: 991.98px) { .nz-bookbox { margin-top: 24px; } }
+.nz-bookbox { padding: 24px; margin-bottom: 24px; background: #fff; border: 1px solid var(--nz-line); border-radius: 14px; box-shadow: 0 12px 32px -24px rgba(23, 33, 43, .45); }
+.nz-bookbox label { color: var(--nz-muted); }
+.nz-bookbox .btn { width: 100%; }
+@media (min-width: 992px) { .nz-bookbox { margin-top: -96px; position: relative; z-index: 2; } }
 .nz-hotel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .nz-hotel-head .nz-stars { font-size: 14px; }
 .nz-policies { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px 24px; margin: 20px 0; padding: 18px 0; border-block: 1px solid var(--nz-line); }
