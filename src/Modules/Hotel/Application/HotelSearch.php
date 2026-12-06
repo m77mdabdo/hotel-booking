@@ -21,16 +21,17 @@ final class HotelSearch
     }
 
     /** @return array{hotels: list<HotelSummary>, next: ?int} */
-    public function search(?string $city, ?Stay $stay, int $guests, ?int $beforeId = null): array
+    public function search(?string $city, ?Stay $stay, int $guests, ?int $beforeId = null, ?int $stars = null): array
     {
         $city = $city !== null && trim($city) !== '' ? trim($city) : null;
         $key = sprintf(
-            'search:%s:%s:%s:%d:%d',
+            'search:%s:%s:%s:%d:%d:%d',
             mb_strtolower((string) $city),
             $stay?->checkInString() ?? '-',
             $stay?->checkOutString() ?? '-',
             $guests,
             $beforeId ?? 0,
+            $stars ?? 0,
         );
 
         // Availability changes quickly: dated searches are cached briefly; final check happens at booking time.
@@ -43,6 +44,7 @@ final class HotelSearch
             $guests,
             $beforeId,
             self::PAGE_SIZE + 1,
+            $stars,
         ));
 
         $hasMore = count($rows) > self::PAGE_SIZE;

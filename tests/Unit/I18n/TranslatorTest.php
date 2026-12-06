@@ -95,5 +95,6 @@ final class TranslatorTest extends TestCase
     {
         self::assertSame('Welcome back, :name.', $this->t->toSource('مرحبًا بعودتك يا :name.'));
         self::assertSame('Riyadh', $this->t->toSource('Riyadh'), 'unknown text is returned unchanged');
+        self::assertSame('', $this->t->toSource('  '), 'an empty search never matches an empty translation');
     }
 }

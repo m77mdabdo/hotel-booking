@@ -41,6 +41,7 @@ final class BookingModule implements Module
     {
         $router->group('', [Authenticate::class], function (Router $r): void {
             $r->get('/book/{roomType}', [BookingController::class, 'checkout'], 'bookings.checkout');
+            $r->get('/book/{roomType}/quote', [BookingController::class, 'quote'], 'bookings.quote');
             $r->post('/bookings', [BookingController::class, 'store'], 'bookings.store')
                 ->middleware(Throttle::class . ':booking,20,600');
             $r->get('/account/bookings', [BookingController::class, 'index'], 'bookings.index');

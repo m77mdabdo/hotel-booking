@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Modules\Booking\Http;
 
+use App\Modules\Booking\Application\CheckoutPricing;
+use App\Modules\Booking\Contracts\BookingDetails;
+use App\Modules\Hotel\Contracts\ExtrasCatalog;
+use App\Modules\Promotion\Contracts\LoyaltyWallet;
+use App\Modules\Promotion\Contracts\PromoRejected;
 use App\Core\Http\HttpException;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
@@ -45,6 +50,12 @@ final class BookingController
         private readonly UrlGenerator $url,
         private readonly Session $session,
         private readonly Clock $clock,
+        private readonly CheckoutPricing $checkoutPricing,
+        private readonly ExtrasCatalog $extras,
+        private readonly LoyaltyWallet $wallet,
+        private readonly BookingDetails $details,
+        private readonly \App\Modules\Billing\Application\InvoiceService $invoices,
+        private readonly \App\Modules\Review\Application\ReviewService $reviews,
     ) {
     }
 
@@ -66,20 +77,62 @@ final class BookingController
             return Response::redirect($hotelUrl);
         }
 
-        $free = $this->availability->freeRoomIds($roomType['room_type_id'], $stay, 1);
+        $free = $this->availability->freeRoomIds($roomType['room_type_id'], $stay, CheckoutPricing::MAX_ROOMS);
         $user = $this->auth->require();
+        $guests = min($guests, $roomType['max_guests']);
+        $price = $this->checkoutPricing->price($roomType, $stay, $guests, [], null, 0, $user->id, 1, $this->clock->now()->setTime(0, 0));
 
         return Response::html($this->view->render('bookings/checkout', [
             'roomType' => $roomType,
             'stay' => $stay,
-            'guests' => min($guests, $roomType['max_guests']),
+            'guests' => $guests,
             'quote' => $this->pricing->quote($roomType['base_price'], $stay, $roomType['currency']),
+            'price' => $price,
+            'extras' => $this->extras->forHotel($roomType['hotel_id']),
+            'freeRooms' => count($free),
+            'pointsBalance' => $this->wallet->balance($user->id),
             'soldOut' => $free === [],
             'user' => $user,
             'idempotencyKey' => bin2hex(random_bytes(16)),
             'gateways' => $this->paymentOptions->availableGateways(),
             'hotelUrl' => $hotelUrl,
         ]));
+    }
+
+    /** Live price for the checkout page (extras, code, points, rooms). Same calculation as the booking itself. */
+    public function quote(Request $request, string $roomTypeId): Response
+    {
+        $roomType = $this->catalog->roomTypeForBooking((int) $roomTypeId);
+        $stay = Stay::tryFrom($request->query('check_in'), $request->query('check_out'));
+        if ($roomType === null || !$roomType['hotel_active'] || $stay === null) {
+            throw HttpException::notFound();
+        }
+        $guests = max(1, min((int) $request->query('guests', 1), $roomType['max_guests']));
+        $extraIds = array_map('intval', array_filter((array) $request->query('extras', []), 'is_numeric'));
+
+        try {
+            $price = $this->checkoutPricing->price(
+                $roomType, $stay, $guests, $extraIds, $request->string('promo_code') ?: null,
+                max(0, (int) $request->query('points', 0)), $this->auth->require()->id,
+                max(1, (int) $request->query('rooms', 1)), $this->clock->now()->setTime(0, 0),
+            );
+        } catch (PromoRejected | BookingRuleViolation $e) {
+            return Response::json(['error' => $e->getMessage(), 'field' => $e instanceof BookingRuleViolation ? $e->field : 'promo_code'], 422);
+        }
+        $m = static fn (int $amount) => money($amount, $price['currency']);
+
+        return Response::json([
+            'room' => $m($price['room']),
+            'extras' => array_map(static fn (array $l) => ['name' => $l['name'], 'quantity' => $l['quantity'], 'amount' => $m($l['amount'])], $price['extras']),
+            'discount' => $price['discount'] > 0 ? '−' . $m($price['discount']) : null,
+            'promo' => $price['promo'] !== null ? $price['promo']['code'] . ' · ' . $price['promo']['label'] : null,
+            'points' => $price['points_amount'] > 0 ? '−' . $m($price['points_amount']) : null,
+            'points_available' => $price['points_available'],
+            'total' => $m($price['total']),
+            'rooms' => $price['rooms'],
+            'grand_total' => $m($price['grand_total']),
+            'button' => __('Book for :total', ['total' => $m($price['grand_total'])]),
+        ]);
     }
 
     /** Step 2 — create the booking. */
@@ -97,7 +150,13 @@ final class BookingController
             'gateway' => 'nullable|string|max:30',
             'special_requests' => 'nullable|string|max:500',
             'idempotency_key' => 'required|string|regex:/^[a-f0-9]{32}$/',
+            'promo_code' => 'nullable|string|max:40',
+            'points' => 'nullable|integer|between:0,1000000',
+            'rooms' => 'nullable|integer|between:1,' . CheckoutPricing::MAX_ROOMS,
+            'company_name' => 'nullable|string|min:2|max:150',
+            'company_vat' => ['nullable', 'string', 'regex:/^3[0-9]{13}3$/'],
         ]);
+        $extraIds = array_values(array_map('intval', array_filter((array) $request->input('extras', []), 'is_numeric')));
 
         $command = new ReserveRoom(
             $this->auth->require()->id,
@@ -110,6 +169,12 @@ final class BookingController
             PaymentMethod::from((string) $data['payment_method']),
             (string) $data['idempotency_key'],
             $data['special_requests'] !== null ? (string) $data['special_requests'] : null,
+            $extraIds,
+            $data['promo_code'] !== null ? (string) $data['promo_code'] : null,
+            (int) ($data['points'] ?? 0),
+            $data['company_name'] !== null ? (string) $data['company_name'] : null,
+            $data['company_vat'] !== null ? (string) $data['company_vat'] : null,
+            (int) ($data['rooms'] ?? 1),
         );
 
         if ($command->paymentMethod === PaymentMethod::Online && $this->paymentOptions->availableGateways() === []) {
@@ -136,8 +201,15 @@ final class BookingController
 
     public function show(Request $request, string $reference): Response
     {
+        $booking = $this->findOwned($reference);
+
         return Response::html($this->view->render('bookings/show', [
-            'booking' => $this->findOwned($reference),
+            'booking' => $booking,
+            'extras' => $this->details->extras($booking->id),
+            'group' => $booking->groupReference !== null ? $this->details->group($booking->groupReference) : [],
+            'invoices' => $this->invoices->forBooking($booking->id),
+            'canReview' => $this->reviews->canReview($booking, $booking->userId),
+            'review' => $this->reviews->forBooking($booking->id),
             'now' => $this->clock->now(),
             'gateways' => $this->paymentOptions->availableGateways(),
         ]));

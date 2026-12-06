@@ -41,13 +41,17 @@ final class AvailabilityService implements Availability
         return $free;
     }
 
-    public function searchHotels(?string $city, ?Stay $stay, int $guests, ?int $beforeId, int $limit): array
+    public function searchHotels(?string $city, ?Stay $stay, int $guests, ?int $beforeId, int $limit, ?int $stars = null): array
     {
         $bindings = [$guests];
         $where = ["h.status = 'active'"];
         if ($city !== null) {
             $where[] = 'h.city = ?';
             $bindings[] = $city;
+        }
+        if ($stars !== null) {
+            $where[] = 'h.star_rating = ?';
+            $bindings[] = $stars;
         }
         if ($beforeId !== null) {
             $where[] = 'h.id < ?';
@@ -75,7 +79,7 @@ final class AvailabilityService implements Availability
              GROUP BY h.id
              ORDER BY h.id DESC
              LIMIT ?',
-            $bindings, // order matches the placeholders: guests, [city], [before], [nights], limit
+            $bindings, // order matches the placeholders: guests, [city], [stars], [before], [nights], limit
             true,
         );
 

@@ -28,6 +28,8 @@ final class HotelController
         private readonly Clock $clock,
         private readonly CurrentUser $auth,
         private readonly HotelAccess $access,
+        private readonly \App\Modules\Hotel\Application\ExtrasService $extras,
+        private readonly \App\Modules\Review\Application\ReviewService $reviews,
     ) {
     }
 
@@ -38,12 +40,15 @@ final class HotelController
         $before = filter_var($request->query('before'), FILTER_VALIDATE_INT);
         $city = translator()->toSource($request->string('city')); // "الرياض" searches Riyadh
 
-        $result = $this->search->search($city, $stay, $guests, $before !== false ? (int) $before : null);
+        $stars = filter_var($request->query('stars'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 7]]);
+        $stars = $stars === false ? null : $stars;
+        $result = $this->search->search($city, $stay, $guests, $before !== false ? (int) $before : null, $stars);
 
         return Response::html($this->view->render('hotels/index', [
             'hotels' => $result['hotels'],
             'next' => $result['next'],
             'city' => $city,
+            'stars' => $stars,
             'stay' => $stay,
             'guests' => $guests,
             'cities' => $this->search->cities(),
@@ -72,6 +77,10 @@ final class HotelController
             'hotel' => $hotel,
             'roomTypes' => $this->roomTypes->forHotel($hotel->id, true),
             'free' => $stay !== null ? $this->availability->freeRoomsByType($hotel->id, $stay) : null,
+            'extras' => $this->extras->forHotel($hotel->id),
+            'reviewSummary' => $this->reviews->summary($hotel->id),
+            'reviews' => $this->reviews->published($hotel->id, 6),
+            'aspects' => \App\Modules\Review\Application\ReviewService::ASPECTS,
             'stay' => $stay,
             'guests' => $guests,
             'preview' => $isStaffPreview,

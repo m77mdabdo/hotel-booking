@@ -116,6 +116,9 @@ final class Translator
     public function toSource(string $text): string
     {
         $needle = trim($text);
+        if ($needle === '') {
+            return '';
+        }
         foreach (array_keys(self::LOCALES) as $locale) {
             if ($locale === 'en') {
                 continue;
