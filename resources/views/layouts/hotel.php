@@ -26,10 +26,10 @@ $nav[] = ['Public page', route('hotels.show', ['slug' => $hotel->slug]), 'fa-ext
 $nav[] = ['All my hotels', route('manage.index'), 'fa-building-o'];
 
 $this->layout('layouts/backoffice', [
-    'title' => ($title ?? 'Manage') . ' · ' . $hotel->name,
+    'title' => ($title ?? __('Manage')) . ' · ' . $hotel->name,
     'nav' => $nav,
     'sideTitle' => $hotel->name,
-    'sideSubtitle' => $hotel->city . ' · ' . $role->label(),
+    'sideSubtitle' => __($hotel->city) . ' · ' . __($role->label()),
     'exactOnly' => array_map(
         static fn (string $u) => substr($u, strlen(rtrim(url('/'), '/'))),
         [route('manage.hotels.show', $p), route('manage.index')],

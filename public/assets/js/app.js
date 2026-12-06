@@ -63,7 +63,7 @@
       if (data.items.length === 0) {
         var empty = document.createElement('div');
         empty.className = 'bell-empty';
-        empty.textContent = "You're all caught up.";
+        empty.textContent = bell.getAttribute('data-empty') || '';
         listEl.appendChild(empty);
         return;
       }
@@ -77,7 +77,7 @@
         var body = document.createElement('span');
         body.textContent = n.body;
         var time = document.createElement('time');
-        time.textContent = n.created_at.slice(0, 16).replace('T', ' ');
+        time.textContent = n.time || n.created_at.slice(0, 16);
         a.appendChild(title); a.appendChild(body); a.appendChild(time);
         listEl.appendChild(a);
       });

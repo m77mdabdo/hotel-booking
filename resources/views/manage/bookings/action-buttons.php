@@ -8,11 +8,11 @@ $actions = array_filter(
 ?>
 <div class="hstack">
     <?php foreach ($actions as $to): $danger = in_array($to->value, ['cancelled', 'no_show'], true); ?>
-        <form method="post" action="<?= e(route('manage.bookings.transition', $p)) ?>"<?= $danger ? ' data-confirm="' . e($to->actionLabel() . ' for ' . $booking->guestName . '?') . '"' : '' ?>>
+        <form method="post" action="<?= e(route('manage.bookings.transition', $p)) ?>"<?= $danger ? ' data-confirm="' . e(__(':action for :guest?', ['action' => __($to->actionLabel()), 'guest' => $booking->guestName])) . '"' : '' ?>>
             <?= csrf_field() ?>
             <input type="hidden" name="status" value="<?= e($to->value) ?>">
             <?php if (!empty($back)): ?><input type="hidden" name="back" value="<?= e($back) ?>"><?php endif ?>
-            <button class="btn btn-sm <?= $danger ? 'btn-danger' : 'btn-dark' ?>" type="submit"><?= e($to->actionLabel()) ?></button>
+            <button class="btn btn-sm <?= $danger ? 'btn-danger' : 'btn-dark' ?>" type="submit"><?= e(__($to->actionLabel())) ?></button>
         </form>
     <?php endforeach ?>
 </div>

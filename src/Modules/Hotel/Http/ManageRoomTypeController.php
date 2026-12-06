@@ -71,7 +71,7 @@ final class ManageRoomTypeController
         $hotel = $this->hotel($request);
         $roomType = $this->find($request, $roomTypeId);
         $this->inventory->setRoomTypeActive($hotel->id, $roomType, !$roomType->isActive, $this->auth->require()->id);
-        $this->session->flash('success', $roomType->name . ($roomType->isActive ? ' hidden from guests.' : ' is bookable again.'));
+        $this->session->flash('success', __($roomType->isActive ? ':name is hidden from guests.' : ':name is bookable again.', ['name' => $roomType->name]));
 
         return Response::redirect($this->url->route('manage.room-types.index', ['hotel' => $hotel->id]));
     }

@@ -49,7 +49,7 @@ final class WebhookEndpoints
             throw ValidationException::withMessage('events', 'Choose at least one event.', ['url' => $url]);
         }
         if ((int) $this->db->scalar('SELECT COUNT(*) FROM hotel_webhooks WHERE hotel_id = ?', [$hotelId]) >= self::MAX_PER_HOTEL) {
-            throw ValidationException::withMessage('url', 'A hotel can have up to ' . self::MAX_PER_HOTEL . ' endpoints.');
+            throw ValidationException::withMessage('url', __('A hotel can have up to :max endpoints.', ['max' => self::MAX_PER_HOTEL]));
         }
 
         $secret = bin2hex(random_bytes(32));

@@ -27,8 +27,8 @@
 /* Layout */
 .bo { display: grid; min-height: calc(100vh - 64px); }
 @media (min-width: 992px) { .bo { grid-template-columns: 260px 1fr; } }
-.bo-side { background: #fff; border-right: 1px solid rgba(0, 0, 0, .07); padding: 22px 16px; }
-@media (max-width: 991.98px) { .bo-side { border-right: 0; border-bottom: 1px solid rgba(0, 0, 0, .07); } }
+.bo-side { background: #fff; border-inline-end: 1px solid rgba(0, 0, 0, .07); padding: 22px 16px; }
+@media (max-width: 991.98px) { .bo-side { border-inline-end: 0; border-bottom: 1px solid rgba(0, 0, 0, .07); } }
 .bo-hotel { padding: 0 10px 16px; margin-bottom: 10px; border-bottom: 1px solid rgba(0, 0, 0, .07); }
 .bo-hotel strong { display: block; font-family: "Playfair Display", serif; font-size: 19px; color: #111; line-height: 1.25; }
 .bo-hotel span { font-size: 12px; color: #8a8a8a; }
@@ -59,7 +59,7 @@
 .card .table th { font-size: 11px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; color: #999; border-top: 0; background: #fbfaf8; white-space: nowrap; }
 .card .table td { vertical-align: middle; border-top: 1px solid rgba(0, 0, 0, .05); }
 .card .table tbody tr:hover td { background: #fcfaf7; }
-.table .actions { text-align: right; white-space: nowrap; }
+.table .actions { text-align: end; white-space: nowrap; }
 a.row-link { color: #111; font-weight: 600; }
 a.row-link:hover { color: #c96f4f; }
 
@@ -67,7 +67,7 @@ a.row-link:hover { color: #c96f4f; }
 .stats { display: grid; gap: 14px; grid-template-columns: repeat(2, 1fr); }
 @media (min-width: 1200px) { .stats { grid-template-columns: repeat(5, 1fr); } }
 .stat { padding: 18px 20px; background: #fff; border: 1px solid rgba(0, 0, 0, .06); border-radius: 6px; position: relative; overflow: hidden; }
-.stat::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: #c96f4f; opacity: .8; }
+.stat::after { content: ""; position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 3px; background: #c96f4f; opacity: .8; }
 .stat span { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: .6px; }
 .stat strong { display: block; font-family: "Playfair Display", serif; font-size: 30px; font-weight: 600; color: #111; margin-top: 4px; }
 .stat small { font-size: 12px; color: #999; }
@@ -81,7 +81,7 @@ a.row-link:hover { color: #c96f4f; }
 .badge-danger { background: #fbe5e2; color: #c0392b; }
 .alert-error { color: #8a2a20; background: #fbe5e2; border-color: #f4c7c1; }
 .alert-info { color: #555; background: #f8f5f0; border-color: #ece5db; }
-.alert .icon { margin-right: 8px; }
+.alert .icon { margin-inline-end: 8px; }
 
 /* Buttons the views use beyond Bootstrap */
 .btn { border-radius: 4px; font-size: 14px; }

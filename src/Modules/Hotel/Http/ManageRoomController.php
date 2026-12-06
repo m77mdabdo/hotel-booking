@@ -57,9 +57,9 @@ final class ManageRoomController
 
         $result = $this->inventory->addRooms($hotel->id, $roomType, (string) $data['numbers'], $data['floor'], $this->auth->require()->id);
 
-        $message = count($result['created']) . ' room(s) added.';
+        $message = __n(':count room added.|:count rooms added.', count($result['created']));
         if ($result['skipped'] !== []) {
-            $message .= ' Already existing: ' . implode(', ', $result['skipped']) . '.';
+            $message .= ' ' . __('Already existing: :rooms.', ['rooms' => implode(', ', $result['skipped'])]);
         }
         $this->session->flash('success', $message);
 

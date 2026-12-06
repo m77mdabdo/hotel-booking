@@ -4,7 +4,7 @@
     <div class="container">
         <div class="row no-gutters slider-text align-items-end justify-content-center">
             <div class="col-md-10 ftco-animate text-center pb-5 mb-md-4">
-                <p class="breadcrumbs mb-2"><span class="mr-2"><a href="<?= e(route('home')) ?>">Home <i class="fa fa-chevron-right"></i></a></span> <span><?= e($crumb ?? $heading) ?> <i class="fa fa-chevron-right"></i></span></p>
+                <p class="breadcrumbs mb-2"><span class="mr-2"><a href="<?= e(route('home')) ?>"><?= e(__('Home')) ?> <i class="fa fa-chevron-right"></i></a></span> <span><?= e($crumb ?? $heading) ?> <i class="fa fa-chevron-right"></i></span></p>
                 <h1 class="mb-0 bread"><?= e($heading) ?></h1>
                 <?php if (!empty($sub)): ?><p class="lead-sub mt-2 mb-0"><?= e($sub) ?></p><?php endif ?>
             </div>

@@ -202,7 +202,7 @@ final class PayPalGateway implements PaymentGateway, WebhookCapable
 
         $data = json_decode($result['body'], true);
         if ($result['status'] >= 400 || !is_array($data)) {
-            throw new PaymentFailed('PayPal error (' . $result['status'] . ').');
+            throw new PaymentFailed(__('PayPal error (:status).', ['status' => $result['status']]));
         }
 
         return $data;

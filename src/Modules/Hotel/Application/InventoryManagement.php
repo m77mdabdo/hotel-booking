@@ -89,7 +89,7 @@ final class InventoryManagement
             if (preg_match('/^(\d{1,6})-(\d{1,6})$/', $part, $m)) {
                 [$from, $to] = [(int) $m[1], (int) $m[2]];
                 if ($to < $from || $to - $from >= self::MAX_ROOMS_PER_BATCH) {
-                    throw ValidationException::withMessage('numbers', "Range {$part} is invalid (max " . self::MAX_ROOMS_PER_BATCH . ' rooms).');
+                    throw ValidationException::withMessage('numbers', __('Range :range is invalid (max :max rooms).', ['range' => $part, 'max' => self::MAX_ROOMS_PER_BATCH]));
                 }
                 for ($n = $from; $n <= $to; $n++) {
                     $numbers[] = (string) $n;
@@ -97,7 +97,7 @@ final class InventoryManagement
             } elseif (preg_match('/^[A-Za-z0-9-]{1,20}$/', $part)) {
                 $numbers[] = $part;
             } else {
-                throw ValidationException::withMessage('numbers', "\"{$part}\" is not a valid room number.");
+                throw ValidationException::withMessage('numbers', __('":number" is not a valid room number.', ['number' => $part]));
             }
         }
 
@@ -106,7 +106,7 @@ final class InventoryManagement
             throw ValidationException::withMessage('numbers', 'Enter at least one room number.');
         }
         if (count($numbers) > self::MAX_ROOMS_PER_BATCH) {
-            throw ValidationException::withMessage('numbers', 'You can add up to ' . self::MAX_ROOMS_PER_BATCH . ' rooms at once.');
+            throw ValidationException::withMessage('numbers', __('You can add up to :max rooms at once.', ['max' => self::MAX_ROOMS_PER_BATCH]));
         }
 
         return $numbers;

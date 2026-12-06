@@ -96,7 +96,7 @@ final class ManageBookingController
 
         try {
             $booking = $this->service->transitionByStaff($hotel->id, (int) $bookingId, BookingStatus::from((string) $data['status']), $this->auth->require()->id);
-            $this->session->flash('success', 'Booking ' . $booking->reference . ' is now ' . strtolower($booking->status->label()) . '.');
+            $this->session->flash('success', __('Booking :ref is now :status.', ['ref' => $booking->reference, 'status' => __($booking->status->label())]));
         } catch (BookingRuleViolation | IllegalTransition $e) {
             $this->session->flash('error', $e->getMessage());
         }

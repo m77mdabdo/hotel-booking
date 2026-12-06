@@ -67,7 +67,7 @@ final class AdminController
         $data = $this->validator->validate($request->all(), ['status' => 'required|in:pending,active,suspended']);
         $hotel = $this->hotels->changeStatus((int) $hotelId, HotelStatus::from((string) $data['status']), $this->auth->require()->id)
             ?? throw HttpException::notFound();
-        $this->session->flash('success', $hotel->name . ' is now ' . HotelStatus::from((string) $data['status'])->label() . '.');
+        $this->session->flash('success', __(':hotel is now :status.', ['hotel' => $hotel->name, 'status' => __(HotelStatus::from((string) $data['status'])->label())]));
 
         return Response::redirect($this->url->previous($request));
     }
@@ -97,7 +97,7 @@ final class AdminController
         }
 
         $this->users->setActive((int) $userId, $data['active'] === '1');
-        $this->session->flash('success', 'User ' . ($data['active'] === '1' ? 'activated.' : 'deactivated.'));
+        $this->session->flash('success', __($data['active'] === '1' ? 'User activated.' : 'User deactivated.'));
 
         return Response::redirect($this->url->previous($request));
     }

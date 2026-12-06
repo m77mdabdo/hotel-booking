@@ -7,4 +7,4 @@ $class = match ($status->value) {
     default => '',
 };
 ?>
-<span class="status <?= $class ?>"><?= e($status->label()) ?></span>
+<span class="status <?= $class ?>"><?= e(__($status->label())) ?></span>
