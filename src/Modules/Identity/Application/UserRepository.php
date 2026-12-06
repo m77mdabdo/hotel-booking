@@ -17,4 +17,7 @@ interface UserRepository extends UserDirectory, UserAdministration
     public function updatePasswordHash(int $id, string $hash): void;
 
     public function recordLogin(int $id): void;
+
+    /** Preferred language for emails and the interface ('en' or 'ar'). */
+    public function setLocale(int $id, string $locale): void;
 }

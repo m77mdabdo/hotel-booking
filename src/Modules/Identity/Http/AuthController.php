@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Identity\Http;
 
+use App\Core\Http\Middleware\SetLocale;
+use App\Core\I18n\Translator;
 use App\Core\Http\Request;
 use App\Core\Http\Response;
 use App\Core\Http\UrlGenerator;
@@ -28,6 +30,7 @@ final class AuthController
         private readonly RegisterUser $registerUser,
         private readonly UrlGenerator $url,
         private readonly Session $session,
+        private readonly Translator $translator,
     ) {
     }
 
@@ -52,11 +55,19 @@ final class AuthController
         }
 
         $this->auth->login($user);
-        $this->session->flash('success', 'Welcome back, ' . $user->firstName() . '.');
 
-        $fallback = $user->isPlatformAdmin() ? $this->url->route('admin.dashboard') : $this->url->route('home');
+        // A visitor who never picked a language gets the one saved on their account.
+        $response = Response::redirect($this->url->safeInternal(
+            $request->string('redirect'),
+            $user->isPlatformAdmin() ? $this->url->route('admin.dashboard') : $this->url->route('home'),
+        ));
+        if (!Translator::supports($request->cookie(SetLocale::COOKIE)) && $user->locale !== $this->translator->locale()) {
+            $this->translator->setLocale($user->locale);
+            $response = $response->withCookie(SetLocale::COOKIE, $user->locale, LocaleController::MAX_AGE, ($this->url->basePath() ?: '/'), $request->isSecure());
+        }
+        $this->session->flash('success', __('Welcome back, :name.', ['name' => $user->firstName()]));
 
-        return Response::redirect($this->url->safeInternal($request->string('redirect'), $fallback));
+        return $response;
     }
 
     public function showRegister(Request $request): Response

@@ -36,7 +36,7 @@ final class HotelController
         $stay = $this->stayFrom($request);
         $guests = max(1, min(10, (int) $request->query('guests', 2)));
         $before = filter_var($request->query('before'), FILTER_VALIDATE_INT);
-        $city = $request->string('city');
+        $city = translator()->toSource($request->string('city')); // "الرياض" searches Riyadh
 
         $result = $this->search->search($city, $stay, $guests, $before !== false ? (int) $before : null);
 

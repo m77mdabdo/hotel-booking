@@ -23,6 +23,7 @@ final class LoadCurrentUser implements Middleware
         $request->setAttribute('user', $user);
         $this->view->share('currentUser', $user);
         $this->view->share('currentPath', $request->path());
+        $this->view->share('currentUrl', url($request->isMethod('GET') ? $request->fullPath() : $request->path()));
 
         return $next($request);
     }

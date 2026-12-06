@@ -14,6 +14,8 @@ return [
         'debug' => (bool) Env::get('APP_DEBUG', false),
         'url' => rtrim((string) Env::get('APP_URL', 'http://localhost/hotel-booking'), '/'),
         'timezone' => Env::get('APP_TIMEZONE', 'Asia/Riyadh'),
+        // Default language when the visitor has not chosen one and the browser sends no match: en or ar.
+        'locale' => Env::get('APP_LOCALE', 'en'),
         'middleware' => [
             App\Modules\Identity\Http\Middleware\LoadCurrentUser::class,
         ],

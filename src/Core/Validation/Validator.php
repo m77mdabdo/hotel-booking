@@ -46,7 +46,7 @@ final class Validator
 
             if ($isEmpty) {
                 if (in_array('required', $ruleList, true)) {
-                    $errors[$field] = ucfirst($label) . ' is required.';
+                    $errors[$field] = __(':attribute is required.', ['attribute' => __(ucfirst($label))]);
                 } elseif (in_array('boolean', $ruleList, true)) {
                     $validated[$field] = false;
                 } else {
@@ -84,29 +84,30 @@ final class Validator
     /** @param array<string, mixed> $data */
     private function check(string $rule, ?string $param, mixed $value, array $data, string $label, bool $numeric, string $field): ?string
     {
-        $label = ucfirst($label);
+        $label = __(ucfirst($label));
+        $t = static fn (string $line, array $extra = []): string => __($line, ['attribute' => $label] + $extra);
 
         return match ($rule) {
             'required', 'nullable' => null,
-            'string' => is_string($value) ? null : "{$label} must be text.",
+            'string' => is_string($value) ? null : $t(':attribute must be text.'),
             'email' => is_string($value) && filter_var($value, FILTER_VALIDATE_EMAIL) !== false
-                ? null : "{$label} must be a valid email address.",
-            'integer' => filter_var($value, FILTER_VALIDATE_INT) !== false ? null : "{$label} must be a whole number.",
-            'numeric' => is_numeric($value) ? null : "{$label} must be a number.",
+                ? null : $t(':attribute must be a valid email address.'),
+            'integer' => filter_var($value, FILTER_VALIDATE_INT) !== false ? null : $t(':attribute must be a whole number.'),
+            'numeric' => is_numeric($value) ? null : $t(':attribute must be a number.'),
             'boolean' => in_array($value, [true, false, 0, 1, '0', '1', 'on', 'off', 'yes', 'no', 'true', 'false'], true)
-                ? null : "{$label} is invalid.",
+                ? null : $t(':attribute is invalid.'),
             'min' => $this->size($value, $numeric) >= (float) $param
-                ? null : ($numeric ? "{$label} must be at least {$param}." : "{$label} must be at least {$param} characters."),
+                ? null : ($numeric ? $t(':attribute must be at least :param.', ['param' => $param]) : $t(':attribute must be at least :param characters.', ['param' => $param])),
             'max' => $this->size($value, $numeric) <= (float) $param
-                ? null : ($numeric ? "{$label} may not be greater than {$param}." : "{$label} may not be longer than {$param} characters."),
+                ? null : ($numeric ? $t(':attribute may not be greater than :param.', ['param' => $param]) : $t(':attribute may not be longer than :param characters.', ['param' => $param])),
             'between' => $this->between($value, (string) $param, $numeric, $label),
-            'in' => in_array((string) $value, explode(',', (string) $param), true) ? null : "{$label} is not a valid choice.",
-            'date' => $this->date($value) !== null ? null : "{$label} must be a valid date (YYYY-MM-DD).",
+            'in' => in_array((string) $value, explode(',', (string) $param), true) ? null : $t(':attribute is not a valid choice.'),
+            'date' => $this->date($value) !== null ? null : $t(':attribute must be a valid date (YYYY-MM-DD).'),
             'after' => $this->compareDate($value, (string) $param, $data, false, $label),
             'after_or_equal' => $this->compareDate($value, (string) $param, $data, true, $label),
-            'confirmed' => $value === ($data[$field . '_confirmation'] ?? null) ? null : "{$label} confirmation does not match.",
-            'same' => $value === ($data[(string) $param] ?? null) ? null : "{$label} must match " . str_replace('_', ' ', (string) $param) . '.',
-            'regex' => is_string($value) && preg_match((string) $param, $value) === 1 ? null : "{$label} format is invalid.",
+            'confirmed' => $value === ($data[$field . '_confirmation'] ?? null) ? null : $t(':attribute confirmation does not match.'),
+            'same' => $value === ($data[(string) $param] ?? null) ? null : $t(':attribute must match :other.', ['other' => __(ucfirst(str_replace('_', ' ', (string) $param)))]),
+            'regex' => is_string($value) && preg_match((string) $param, $value) === 1 ? null : $t(':attribute format is invalid.'),
             default => throw new InvalidArgumentException("Unknown validation rule [{$rule}]."),
         };
     }
@@ -125,7 +126,9 @@ final class Validator
         [$min, $max] = array_map('floatval', explode(',', $param));
         $size = $this->size($value, $numeric);
 
-        return $size >= $min && $size <= $max ? null : "{$label} must be between {$min} and {$max}" . ($numeric ? '.' : ' characters.');
+        $replace = ['attribute' => __(ucfirst($label)), 'min' => $min, 'max' => $max];
+
+        return $size >= $min && $size <= $max ? null : __($numeric ? ':attribute must be between :min and :max.' : ':attribute must be between :min and :max characters.', $replace);
     }
 
     private function date(mixed $value): ?DateTimeImmutable
@@ -143,15 +146,15 @@ final class Validator
     {
         $date = $this->date($value);
         if ($date === null) {
-            return "{$label} must be a valid date (YYYY-MM-DD).";
+            return __(':attribute must be a valid date (YYYY-MM-DD).', ['attribute' => __(ucfirst($label))]);
         }
 
         if ($other === 'today') {
             $reference = $this->clock->now()->setTime(0, 0);
-            $otherLabel = 'today';
+            $otherLabel = __('today');
         } else {
             $reference = $this->date($data[$other] ?? null);
-            $otherLabel = str_replace('_', ' ', $other);
+            $otherLabel = __(str_replace('_', ' ', $other));
             if ($reference === null) {
                 return null; // the other field reports its own error
             }
@@ -159,6 +162,6 @@ final class Validator
 
         $ok = $orEqual ? $date >= $reference : $date > $reference;
 
-        return $ok ? null : "{$label} must be " . ($orEqual ? 'on or after ' : 'after ') . $otherLabel . '.';
+        return $ok ? null : __($orEqual ? ':attribute must be on or after :other.' : ':attribute must be after :other.', ['attribute' => __(ucfirst($label)), 'other' => $otherLabel]);
     }
 }

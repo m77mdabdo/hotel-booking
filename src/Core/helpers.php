@@ -95,7 +95,7 @@ if (!function_exists('error')) {
 if (!function_exists('money')) {
     function money(int $minorUnits, string $currency = 'SAR'): string
     {
-        return (new Money($minorUnits, $currency))->format();
+        return translator()->money($minorUnits, $currency);
     }
 }
 
@@ -136,7 +136,7 @@ if (!function_exists('field_error')) {
     {
         $message = error($name);
 
-        return $message === null ? '' : '<p class="field-error" id="' . e($name) . '-error">' . icon('alert', 14) . e($message) . '</p>';
+        return $message === null ? '' : '<p class="field-error" id="' . e($name) . '-error">' . icon('alert', 14) . e(__($message)) . '</p>';
     }
 }
 
@@ -144,5 +144,63 @@ if (!function_exists('invalid')) {
     function invalid(string $name): string
     {
         return error($name) === null ? '' : ' aria-invalid="true" aria-describedby="' . e($name) . '-error"';
+    }
+}
+
+if (!function_exists('translator')) {
+    /** The request's translator; plain English when no application is running (unit tests, CLI tools). */
+    function translator(): \App\Core\I18n\Translator
+    {
+        static $fallback = null;
+        if (Application::hasInstance()) {
+            return Application::instance()->container()->get(\App\Core\I18n\Translator::class);
+        }
+
+        return $fallback ??= new \App\Core\I18n\Translator(dirname(__DIR__, 2) . '/resources/lang');
+    }
+}
+
+if (!function_exists('__')) {
+    /** Translates an English source string into the current locale. @param array<string, mixed> $replace */
+    function __(string $key, array $replace = []): string
+    {
+        return translator()->get($key, $replace);
+    }
+}
+
+if (!function_exists('__n')) {
+    /** Plural-aware translation of an English "singular|plural" pair. @param array<string, mixed> $replace */
+    function __n(string $key, int $count, array $replace = []): string
+    {
+        return translator()->choice($key, $count, $replace);
+    }
+}
+
+if (!function_exists('locale')) {
+    function locale(): string
+    {
+        return translator()->locale();
+    }
+}
+
+if (!function_exists('text_dir')) {
+    function text_dir(): string
+    {
+        return translator()->direction();
+    }
+}
+
+if (!function_exists('fdate')) {
+    /** Locale-aware date: month and day names follow the current language. */
+    function fdate(\DateTimeInterface|string|null $date, string $format = 'j M Y'): string
+    {
+        if ($date === null || $date === '') {
+            return '';
+        }
+
+        return translator()->date(
+            is_string($date) ? new \DateTimeImmutable($date) : $date,
+            $format,
+        );
     }
 }

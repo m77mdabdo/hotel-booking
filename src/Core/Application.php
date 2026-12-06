@@ -14,6 +14,8 @@ use App\Core\Http\ExceptionHandler;
 use App\Core\Http\Kernel;
 use App\Core\Http\Middleware\RenderExceptions;
 use App\Core\Http\Middleware\SecurityHeaders;
+use App\Core\Http\Middleware\SetLocale;
+use App\Core\I18n\Translator;
 use App\Core\Http\Middleware\StartSession;
 use App\Core\Http\Middleware\VerifyCsrfToken;
 use App\Core\Http\Request;
@@ -67,6 +69,11 @@ final class Application
         }
     }
 
+    public static function hasInstance(): bool
+    {
+        return self::$instance !== null;
+    }
+
     public static function instance(): self
     {
         return self::$instance ?? throw new RuntimeException('Application has not been created.');
@@ -109,6 +116,7 @@ final class Application
 
         $c->set(Clock::class, fn () => new SystemClock());
         $c->set(Router::class, fn () => new Router());
+        $c->set(Translator::class, fn () => new Translator($this->basePath('resources/lang'), (string) $config->get('app.locale', 'en')));
         $c->set(Session::class, fn () => new Session());
         $c->set(EventDispatcher::class, fn (Container $c) => new EventDispatcher($c));
 
@@ -159,6 +167,7 @@ final class Application
             [
                 SecurityHeaders::class,
                 StartSession::class,
+                SetLocale::class,
                 RenderExceptions::class,
                 VerifyCsrfToken::class,
                 ...$config->get('app.middleware', []),

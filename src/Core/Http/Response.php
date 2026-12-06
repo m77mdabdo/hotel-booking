@@ -69,6 +69,22 @@ final class Response
         return $clone;
     }
 
+    /** Adds a cookie (Lax, HttpOnly) without dropping cookies already on the response. */
+    public function withCookie(string $name, string $value, int $maxAge, string $path = '/', bool $secure = false): self
+    {
+        $cookie = sprintf('%s=%s; Max-Age=%d; Path=%s; SameSite=Lax; HttpOnly%s', $name, rawurlencode($value), $maxAge, $path, $secure ? '; Secure' : '');
+        $existing = $this->header('Set-Cookie');
+        $clone = clone $this;
+        foreach (array_keys($clone->headers) as $key) {
+            if (strcasecmp($key, 'Set-Cookie') === 0) {
+                unset($clone->headers[$key]);
+            }
+        }
+        $clone->headers['Set-Cookie'] = $existing === null ? $cookie : $existing . "\n" . $cookie;
+
+        return $clone;
+    }
+
     public function isRedirect(): bool
     {
         return $this->status >= 300 && $this->status < 400;
@@ -79,7 +95,10 @@ final class Response
         if (!headers_sent()) {
             http_response_code($this->status);
             foreach ($this->headers as $name => $value) {
-                header($name . ': ' . $value, true);
+                // Several cookies may be set: never let one Set-Cookie replace another (or the session's).
+                foreach (strcasecmp($name, 'Set-Cookie') === 0 ? explode("\n", $value) : [$value] as $line) {
+                    header($name . ': ' . $line, strcasecmp($name, 'Set-Cookie') !== 0);
+                }
             }
         }
 

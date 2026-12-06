@@ -16,6 +16,7 @@ use App\Modules\Identity\Contracts\UserAdministration;
 use App\Modules\Identity\Contracts\UserDirectory;
 use App\Modules\Identity\Http\AccountController;
 use App\Modules\Identity\Http\AuthController;
+use App\Modules\Identity\Http\LocaleController;
 use App\Modules\Identity\Http\Middleware\Authenticate;
 use App\Modules\Identity\Http\Middleware\RedirectIfAuthenticated;
 use App\Modules\Identity\Infrastructure\PdoUserRepository;
@@ -32,6 +33,8 @@ final class IdentityModule implements Module
 
     public function routes(Router $router): void
     {
+        $router->post('/locale', [LocaleController::class, 'switch'], 'locale.switch')->middleware(Throttle::class . ':locale,30,60');
+
         $router->group('', [RedirectIfAuthenticated::class], function (Router $r): void {
             $r->get('/login', [AuthController::class, 'showLogin'], 'login');
             $r->post('/login', [AuthController::class, 'login'])->middleware(Throttle::class . ':login,5,60');

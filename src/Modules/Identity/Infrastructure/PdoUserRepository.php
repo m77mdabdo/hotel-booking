@@ -11,7 +11,7 @@ use App\Modules\Identity\Domain\User;
 
 final class PdoUserRepository implements UserRepository
 {
-    private const COLUMNS = 'id, name, email, phone, password_hash, role, is_active';
+    private const COLUMNS = 'id, name, email, phone, password_hash, role, is_active, locale';
 
     public function __construct(private readonly Connection $db, private readonly Clock $clock)
     {
@@ -61,6 +61,11 @@ final class PdoUserRepository implements UserRepository
     public function recordLogin(int $id): void
     {
         $this->db->execute('UPDATE users SET last_login_at = ? WHERE id = ?', [$this->now(), $id]);
+    }
+
+    public function setLocale(int $id, string $locale): void
+    {
+        $this->db->execute('UPDATE users SET locale = ? WHERE id = ?', [$locale, $id]);
     }
 
     public function setActive(int $id, bool $active): void

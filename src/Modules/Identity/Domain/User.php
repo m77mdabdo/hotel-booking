@@ -17,6 +17,7 @@ final class User
         public readonly string $passwordHash,
         public readonly string $role,
         public readonly bool $isActive,
+        public readonly string $locale = 'en',
     ) {
     }
 
@@ -31,6 +32,7 @@ final class User
             (string) $row['password_hash'],
             (string) $row['role'],
             (bool) $row['is_active'],
+            (string) ($row['locale'] ?? 'en'),
         );
     }
 

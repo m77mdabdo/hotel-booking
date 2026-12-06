@@ -123,6 +123,12 @@ final class Request
         return $this->path;
     }
 
+    /** Path plus query string, e.g. "/hotels?city=Riyadh" (used to come back after a language switch). */
+    public function fullPath(): string
+    {
+        return $this->path . ($this->query === [] ? '' : '?' . http_build_query($this->query));
+    }
+
     public function isMethod(string $method): bool
     {
         return $this->method === strtoupper($method);
