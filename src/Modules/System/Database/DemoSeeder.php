@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\System\Database;
 
+use App\Core\Cache\Cache;
 use App\Core\Config;
 use App\Core\Database\Connection;
 use App\Core\Support\Clock;
@@ -11,6 +12,12 @@ use App\Modules\Booking\Application\BookingService;
 use App\Modules\Booking\Application\ReserveRoom;
 use App\Modules\Booking\Domain\PaymentMethod;
 use App\Modules\Booking\Domain\Stay;
+use App\Modules\Booking\Contracts\BookingDetails;
+use App\Modules\Billing\Application\InvoiceService;
+use App\Modules\Hotel\Application\ExtrasService;
+use App\Modules\Promotion\Application\LoyaltyService;
+use App\Modules\Promotion\Application\PromoCodeAdmin;
+use App\Modules\Review\Application\ReviewService;
 use App\Modules\Hotel\Application\HotelManagement;
 use App\Modules\Hotel\Application\InventoryManagement;
 use App\Modules\Hotel\Contracts\HotelAdministration;
@@ -43,6 +50,13 @@ final class DemoSeeder
         private readonly PdoStaffRepository $staff,
         private readonly BookingService $bookings,
         private readonly Clock $clock,
+        private readonly ExtrasService $extras,
+        private readonly PromoCodeAdmin $promoCodes,
+        private readonly LoyaltyService $loyalty,
+        private readonly InvoiceService $invoices,
+        private readonly ReviewService $reviews,
+        private readonly BookingDetails $bookingDetails,
+        private readonly Cache $cache,
     ) {
     }
 
@@ -67,10 +81,15 @@ final class DemoSeeder
             $amenityIds[$amenity['code']] = $amenity['id'];
         }
 
+        $this->seedDestinations();
+
         $roomTypeIds = [];
-        foreach ($this->catalog() as $index => $hotelData) {
-            $hotel = $this->hotels->create($owner->id, $hotelData['hotel']);
-            if ($hotelData['live']) {
+        $hotelIds = [];
+        $extrasService = $this->extras;
+        foreach (DemoCatalog::hotels() as $index => $entry) {
+            $hotel = $this->hotels->create($owner->id, $entry['hotel']);
+            $hotelIds[$index] = $hotel->id;
+            if ($entry['live']) {
                 $this->administration->changeStatus($hotel->id, HotelStatus::Active, $admin->id);
             }
             if ($index === 0) {
@@ -79,30 +98,52 @@ final class DemoSeeder
             }
 
             $floor = 1;
-            foreach ($hotelData['rooms'] as $type) {
-                $id = $this->inventory->saveRoomType($hotel->id, null, $type['data'], array_map(
-                    static fn (string $code) => $amenityIds[$code],
-                    $type['amenities'],
-                ), $owner->id);
+            foreach ($entry['rooms'] as $type) {
+                $id = $this->inventory->saveRoomType($hotel->id, null, [
+                    'name' => $type['name'],
+                    'name_ar' => $type['nameAr'],
+                    'description' => $type['description'],
+                    'max_guests' => $type['guests'],
+                    'beds' => $type['beds'],
+                    'size_sqm' => $type['size'],
+                    'view' => $type['view'],
+                    'base_price' => $type['price'] * 100,
+                    'image' => DemoCatalog::photo($type['photo']),
+                ], array_map(static fn (string $code) => $amenityIds[$code], $type['amenities']), $owner->id);
                 $roomType = $this->roomTypes->find($hotel->id, $id);
                 $start = $floor * 100 + 1;
                 $this->inventory->addRooms($hotel->id, $roomType, $start . '-' . ($start + $type['count'] - 1), $floor, $owner->id);
                 $roomTypeIds[$index][] = $id;
                 $floor++;
             }
+            foreach ($entry['extras'] as [$name, $pricing, $priceSar]) {
+                $extrasService->create($hotel->id, $name, null, $priceSar * 100, $pricing);
+            }
         }
 
-        // A few bookings so dashboards and "My bookings" are not empty.
+        // Promo codes: one for the whole platform, one for the flagship hotel.
+        $this->promoCodes->create(null, ['code' => 'WELCOME10', 'description' => 'Welcome offer: 10% off your first stay', 'discount_type' => 'percent', 'discount_value' => '10',
+            'max_discount' => '300', 'min_nights' => 1, 'starts_on' => null, 'ends_on' => null, 'max_uses' => null, 'max_uses_per_user' => 1], $admin->id);
+        $this->promoCodes->create($hotelIds[0], ['code' => 'NAJD-WEEKEND', 'description' => 'SAR 150 off weekend stays of two nights or more', 'discount_type' => 'fixed', 'discount_value' => '150',
+            'max_discount' => null, 'min_nights' => 2, 'starts_on' => null, 'ends_on' => null, 'max_uses' => 200, 'max_uses_per_user' => 2], $owner->id);
+        $this->promoCodes->create(null, ['code' => 'REDSEA15', 'description' => 'Red Sea season: 15% off three nights or more', 'discount_type' => 'percent', 'discount_value' => '15',
+            'max_discount' => '2500', 'min_nights' => 3, 'starts_on' => null, 'ends_on' => null, 'max_uses' => 500, 'max_uses_per_user' => 1], $admin->id);
+
+        // Past stays with reviews, invoices and earned points — the history a running platform has.
+        $reviewCount = $this->seedHistory($hotelIds, $roomTypeIds, $guest);
+
+        // Upcoming bookings so dashboards, the front desk and "My bookings" are not empty.
         $today = $this->clock->now()->setTime(0, 0);
         $reservations = [
-            [0, 0, 0, 2, PaymentMethod::PayAtHotel],
-            [0, 1, 7, 3, PaymentMethod::PayAtHotel],
-            [1, 0, 14, 2, PaymentMethod::PayAtHotel],
-            [2, 2, 21, 4, PaymentMethod::PayAtHotel],
-            [0, 2, 0, 1, PaymentMethod::PayAtHotel],
+            [0, 0, 0, 2, [], null],
+            [0, 1, 7, 3, [0, 1], 'NAJD-WEEKEND'],
+            [6, 0, 14, 2, [0], null],
+            [17, 0, 21, 3, [0], null],
+            [0, 2, 0, 1, [], null],
         ];
         $count = 0;
-        foreach ($reservations as [$hotelIndex, $typeIndex, $offset, $nights, $method]) {
+        foreach ($reservations as [$hotelIndex, $typeIndex, $offset, $nights, $extraIndexes, $promo]) {
+            $offered = $this->extras->forHotel($hotelIds[$hotelIndex]);
             $this->bookings->reserve(new ReserveRoom(
                 $guest->id,
                 $roomTypeIds[$hotelIndex][$typeIndex],
@@ -111,117 +152,150 @@ final class DemoSeeder
                 $guest->name,
                 $guest->email,
                 '+966500000005',
-                $method,
+                PaymentMethod::PayAtHotel,
                 bin2hex(random_bytes(16)),
+                null,
+                array_values(array_map(static fn (int $i) => $offered[$i]['id'], array_filter($extraIndexes, static fn (int $i) => isset($offered[$i])))),
+                $promo,
             ));
             $count++;
         }
 
+        $this->cache->delete('destinations.all');
+
         return sprintf(
-            "Seeded 5 users, %d hotels and %d bookings.\nLogin with any of: admin@ / owner@ / manager@ / reception@ / guest@nuzul.test — password: %s",
-            count($this->catalog()),
+            "Seeded %d destinations, %d hotels, %d bookings and %d reviews.\nLogin with any of: admin@ / owner@ / manager@ / reception@ / guest@nuzul.test — password: %s",
+            count(DemoCatalog::destinations()),
+            count(DemoCatalog::hotels()),
             $count,
+            $reviewCount,
             self::PASSWORD,
         );
     }
 
-    /** @return list<array{live: bool, hotel: array<string, mixed>, rooms: list<array{data: array<string, mixed>, amenities: list<string>, count: int}>}> */
-    private function catalog(): array
+    private function seedDestinations(): void
     {
-        $hotel = static fn (string $name, string $city, string $address, int $stars, string $image, string $description) => [
-            'name' => $name,
-            'city' => $city,
-            'country' => 'Saudi Arabia',
-            'address' => $address,
-            'description' => $description,
-            'star_rating' => $stars,
-            'cover_image' => 'assets/img/demo/' . $image,
-            'phone' => '+966110000000',
-            'email' => 'stay@' . strtolower((string) preg_replace('/[^a-z]/i', '', $name)) . '.test',
-            'check_in_time' => '15:00',
-            'check_out_time' => '12:00',
-            'free_cancellation_hours' => 24,
-        ];
-        $room = static fn (string $name, int $guests, string $beds, int $size, string $view, int $priceSar, string $image, array $amenities, int $count, string $description) => [
-            'data' => [
+        foreach (DemoCatalog::destinations() as $sort => [$slug, $name, $region, $lat, $lng, $photo, $tagline, $taglineAr, $description, $descriptionAr, $highlights]) {
+            $this->db->insert('destinations', [
+                'slug' => $slug,
                 'name' => $name,
+                'region' => $region,
+                'latitude' => $lat,
+                'longitude' => $lng,
+                'image' => DemoCatalog::photo($photo),
+                'tagline' => $tagline,
+                'tagline_ar' => $taglineAr,
                 'description' => $description,
-                'max_guests' => $guests,
-                'beds' => $beds,
-                'size_sqm' => $size,
-                'view' => $view,
-                'base_price' => $priceSar * 100,
-                'image' => 'assets/img/demo/' . $image,
-            ],
-            'amenities' => $amenities,
-            'count' => $count,
+                'description_ar' => $descriptionAr,
+                'highlights' => json_encode($highlights, JSON_UNESCAPED_UNICODE),
+                'sort' => $sort,
+            ]);
+        }
+    }
+
+    /**
+     * Completed stays from the last weeks: each gets checked out through the real services
+     * (invoice, points) and most get a review.
+     *
+     * @param array<int, int> $hotelIds
+     * @param array<int, list<int>> $roomTypeIds
+     */
+    private function seedHistory(array $hotelIds, array $roomTypeIds, User $mainGuest): int
+    {
+        $hash = $this->hasher->hash(self::PASSWORD);
+        $people = ['Noura Al-Shehri', 'Faisal Al-Otaibi', 'Hana Al-Ghamdi', 'Omar Haddad', 'Sarah Mitchell', 'Abdullah Al-Qahtani',
+            'Lina Mansour', 'Yousef Al-Harbi', 'Daniel Kim', 'Reem Al-Dosari', 'Khalid Bin Saeed', 'Amira Farouk', 'James Carter', 'Mona Al-Zahrani'];
+        $reviewers = [];
+        foreach ($people as $i => $name) {
+            $reviewers[] = $this->users->create($name, 'guest' . ($i + 1) . '@example.test', '+96655' . str_pad((string) (1000000 + $i * 7919), 7, '0', STR_PAD_LEFT), $hash);
+        }
+        $reviewers[] = $mainGuest;
+
+        $texts = [
+            5 => [['Better than the photos', 'Spotless room, fast check-in and the staff remembered our names by the second day. Breakfast had real Saudi dishes, not just a generic buffet.'],
+                  ['إقامة ممتازة', 'الغرفة نظيفة جدًا والاستقبال سريع، والموظفون متعاونون. الإفطار فيه أطباق سعودية حقيقية. سأعود بالتأكيد.'],
+                  ['Worth every riyal', 'Quiet at night, great water pressure, and they arranged a late check-out without any fuss. The location saved us a lot of taxi time.']],
+            4 => [['Very good, small details to fix', 'Comfortable bed and a great view. The Wi-Fi dropped a couple of times in the evening, but the front desk moved us to another floor when we asked.'],
+                  ['تجربة جيدة', 'الموقع ممتاز والغرفة مريحة. وقت الانتظار عند تسجيل الدخول كان طويلًا قليلًا، لكن الخدمة بعد ذلك كانت رائعة.'],
+                  ['Good value for the area', 'Clean and well run. Parking was easy and the room was bigger than expected for the price.']],
+            3 => [['Fine for a short stay', 'Room was clean and the location is convenient, but the soundproofing is weak and the breakfast choice is limited.'],
+                  ['مقبول', 'الموقع جيد والسعر مناسب، لكن الغرفة صغيرة والتكييف كان مزعجًا في الليل.']],
+            2 => [['Expected more', 'Check-in took 40 minutes and the room smelled of smoke. Staff were polite and offered a different room, which was better.']],
         ];
 
-        return [
-            [
-                'live' => true,
-                'hotel' => $hotel('Najd Courtyard Hotel', 'Riyadh', 'King Fahd Road, Al Olaya, Riyadh', 5, 'image_2.jpg',
-                    'A calm courtyard hotel in the heart of Al Olaya, minutes from Kingdom Centre. Mud-brick inspired architecture, a shaded pool garden and a business floor designed for long working stays.'),
-                'rooms' => [
-                    $room('Classic King', 2, '1 king bed', 32, 'Courtyard', 650, 'room-1.jpg', ['wifi', 'ac', 'tv', 'workspace'], 8, 'Quiet room overlooking the courtyard with a king bed, rain shower and a proper work desk.'),
-                    $room('Deluxe Twin', 3, '2 queen beds', 40, 'City', 820, 'room-2.jpg', ['wifi', 'ac', 'tv', 'minibar', 'breakfast'], 6, 'Spacious twin room with city views, breakfast for two included and space for an extra guest.'),
-                    $room('Najdi Family Suite', 5, '1 king + 2 single beds', 75, 'Pool', 1600, 'room-3.jpg', ['wifi', 'ac', 'tv', 'kitchen', 'pool', 'breakfast'], 3, 'Two-bedroom suite with a majlis-style living room and kitchenette, ideal for families.'),
-                ],
-            ],
-            [
-                'live' => true,
-                'hotel' => $hotel('Olaya Skyline Suites', 'Riyadh', 'Tahlia Street, Al Olaya, Riyadh', 4, 'image_3.jpg',
-                    'Modern apartment-style suites on Tahlia Street with skyline views, a rooftop gym and 24/7 concierge. Built for business travellers and longer stays.'),
-                'rooms' => [
-                    $room('Studio Suite', 2, '1 queen bed', 38, 'Skyline', 540, 'room-4.jpg', ['wifi', 'ac', 'kitchen', 'workspace', 'gym'], 10, 'Open-plan studio with kitchenette and floor-to-ceiling windows.'),
-                    $room('One-Bedroom Suite', 3, '1 king bed + sofa bed', 58, 'Skyline', 790, 'room-5.jpg', ['wifi', 'ac', 'kitchen', 'tv', 'gym'], 6, 'Separate bedroom and lounge, full kitchen and washer — a home in the city.'),
-                ],
-            ],
-            [
-                'live' => true,
-                'hotel' => $hotel('Corniche Pearl Resort', 'Jeddah', 'North Corniche Road, Jeddah', 5, 'image_4.jpg',
-                    'Beachfront resort on the Red Sea Corniche with a private beach, three pools and sunset dining. Ten minutes from the waterfront promenade.'),
-                'rooms' => [
-                    $room('Garden Room', 2, '1 king bed', 34, 'Garden', 720, 'room-6.jpg', ['wifi', 'ac', 'pool', 'breakfast'], 12, 'Ground-floor room opening onto the tropical garden.'),
-                    $room('Sea View Deluxe', 3, '1 king bed + daybed', 44, 'Red Sea', 1150, 'room-1.jpg', ['wifi', 'ac', 'pool', 'breakfast', 'minibar', 'spa'], 8, 'Balcony room facing the Red Sea, with spa access included.'),
-                    $room('Beach Villa', 6, '2 king beds + 2 singles', 120, 'Beach', 2400, 'services-1.jpg', ['wifi', 'ac', 'pool', 'breakfast', 'kitchen', 'spa'], 2, 'Private villa steps from the sand with its own plunge pool.'),
-                ],
-            ],
-            [
-                'live' => true,
-                'hotel' => $hotel('Al Balad Heritage Inn', 'Jeddah', 'Al Balad Historic District, Jeddah', 3, 'image_5.jpg',
-                    'Boutique inn in a restored coral-stone house in UNESCO-listed Al Balad. Wooden rawasheen balconies, rooftop breakfast and walking distance to the souqs.'),
-                'rooms' => [
-                    $room('Heritage Double', 2, '1 double bed', 24, 'Old town', 390, 'room-2.jpg', ['wifi', 'ac', 'breakfast'], 7, 'Cosy room with original coral-stone walls and a carved wooden window.'),
-                    $room('Rawashin Suite', 4, '1 king + sofa bed', 48, 'Old town', 680, 'room-3.jpg', ['wifi', 'ac', 'breakfast', 'view'], 3, 'Suite with a traditional rawashin balcony over the lanes of Al Balad.'),
-                ],
-            ],
-            [
-                'live' => true,
-                'hotel' => $hotel('AlUla Sandstone Retreat', 'AlUla', 'Ashar Valley, AlUla', 5, 'services-2.jpg',
-                    'Desert retreat among the sandstone cliffs of Ashar Valley. Stargazing deck, guided Hegra tours and a spa carved into the rock.'),
-                'rooms' => [
-                    $room('Canyon Tent', 2, '1 king bed', 45, 'Canyon', 1350, 'room-4.jpg', ['wifi', 'ac', 'breakfast', 'spa'], 8, 'Luxury tented suite with a private terrace facing the cliffs.'),
-                    $room('Oasis Pool Villa', 4, '2 king beds', 95, 'Oasis', 2200, 'room-5.jpg', ['wifi', 'ac', 'breakfast', 'pool', 'spa'], 4, 'Villa with private pool in the palm oasis.'),
-                ],
-            ],
-            [
-                'live' => true,
-                'hotel' => $hotel('Asir Highlands Lodge', 'Abha', 'Al Souda Road, Abha', 4, 'image_2.jpg',
-                    'Mountain lodge 2,800 m above sea level with cool summer air, terrace fireplaces and views over the Asir highlands.'),
-                'rooms' => [
-                    $room('Mountain View Room', 2, '1 queen bed', 30, 'Mountains', 480, 'room-6.jpg', ['wifi', 'tv', 'breakfast', 'parking'], 9, 'Warm wood interiors and a balcony over the valley.'),
-                    $room('Family Chalet', 5, '1 king + 3 single beds', 70, 'Mountains', 950, 'room-1.jpg', ['wifi', 'tv', 'breakfast', 'parking', 'kitchen'], 4, 'Two-level chalet with fireplace — perfect for summer family trips.'),
-                ],
-            ],
-            [
-                'live' => false,
-                'hotel' => $hotel('Khobar Bay Hotel', 'Al Khobar', 'Prince Turki Street, Al Khobar', 4, 'image_3.jpg',
-                    'New waterfront hotel on the Khobar Corniche, opening soon. Awaiting platform approval — use the admin account to approve it.'),
-                'rooms' => [
-                    $room('Bay King', 2, '1 king bed', 33, 'Gulf', 560, 'room-2.jpg', ['wifi', 'ac', 'tv'], 6, 'Contemporary room with views across the Arabian Gulf.'),
-                ],
-            ],
-        ];
+        $today = $this->clock->now()->setTime(0, 0);
+        $reviewCount = 0;
+        $n = 0;
+        foreach (DemoCatalog::hotels() as $index => $entry) {
+            if (!$entry['live']) {
+                continue;
+            }
+            $stars = (int) $entry['hotel']['star_rating'];
+            $stays = $stars >= 5 ? 4 : 3;
+            for ($i = 0; $i < $stays; $i++) {
+                $n++;
+                $person = $reviewers[$n % count($reviewers)];
+                $typeId = $roomTypeIds[$index][$i % count($roomTypeIds[$index])];
+                $checkOut = $today->modify('-' . (3 + ($n * 5) % 70) . ' days');
+                $checkIn = $checkOut->modify('-' . (1 + $n % 3) . ' days');
+                $bookingId = $this->pastStay($hotelIds[$index], $typeId, $person, $checkIn, $checkOut);
+
+                $this->loyalty->earnForStay($person->id, $bookingId, (int) $this->db->scalar('SELECT total_amount FROM bookings WHERE id = ?', [$bookingId]));
+                $this->invoices->issueFor($bookingId);
+
+                if ($i < $stays - ($n % 2)) {
+                    $rating = max(2, min(5, $stars >= 5 ? 5 - ($n % 3 === 0 ? 1 : 0) : ($stars <= 2 ? 3 - ($n % 2) : 4 - ($n % 4 === 0 ? 1 : 0) + ($n % 5 === 0 ? 1 : 0))));
+                    $pool = $texts[$rating];
+                    [$title, $body] = $pool[$n % count($pool)];
+                    $booking = $this->bookingDetails->find($bookingId);
+                    $aspect = static fn (int $shift) => max(1, min(5, $rating + (($n + $shift) % 3 === 0 ? -1 : 0)));
+                    $this->reviews->submit($booking, $person->id, [
+                        'rating' => $rating, 'cleanliness' => $aspect(1), 'service' => $aspect(2), 'location' => min(5, $rating + 1), 'value' => $aspect(3),
+                        'title' => $title, 'body' => $body,
+                    ]);
+                    $reviewCount++;
+                }
+            }
+        }
+
+        // The flagship hotel answers its guests.
+        foreach ($this->db->select('SELECT id FROM reviews WHERE hotel_id = ? ORDER BY id LIMIT 2', [$hotelIds[0]]) as $row) {
+            $this->reviews->reply($hotelIds[0], (int) $row['id'], 'Thank you for staying with us — we have shared your comments with the team and hope to welcome you back soon.');
+        }
+
+        return $reviewCount;
+    }
+
+    private function pastStay(int $hotelId, int $roomTypeId, User $guest, \DateTimeImmutable $checkIn, \DateTimeImmutable $checkOut): int
+    {
+        $type = $this->db->selectOne('SELECT base_price, (SELECT MIN(id) FROM rooms WHERE room_type_id = ?) AS room_id FROM room_types WHERE id = ?', [$roomTypeId, $roomTypeId]);
+        $nights = (int) $checkIn->diff($checkOut)->days;
+        $amount = (int) $type['base_price'] * $nights;
+        $created = $checkIn->modify('-12 days')->format('Y-m-d 10:15:00');
+
+        return $this->db->insert('bookings', [
+            'reference' => \App\Modules\Booking\Domain\BookingReference::generate(),
+            'user_id' => $guest->id,
+            'hotel_id' => $hotelId,
+            'room_type_id' => $roomTypeId,
+            'room_id' => (int) $type['room_id'],
+            'guest_name' => $guest->name,
+            'guest_email' => $guest->email,
+            'guest_phone' => (string) $guest->phone,
+            'guests' => 2,
+            'check_in' => $checkIn->format('Y-m-d'),
+            'check_out' => $checkOut->format('Y-m-d'),
+            'nights' => $nights,
+            'nightly_rate' => (int) $type['base_price'],
+            'room_amount' => $amount,
+            'total_amount' => $amount,
+            'currency' => 'SAR',
+            'status' => 'checked_out',
+            'payment_method' => 'pay_at_hotel',
+            'payment_status' => 'paid',
+            'idempotency_key' => bin2hex(random_bytes(16)),
+            'created_at' => $created,
+            'updated_at' => $checkOut->format('Y-m-d 11:40:00'),
+        ]);
     }
 }
