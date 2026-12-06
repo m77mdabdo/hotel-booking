@@ -13,6 +13,7 @@ Built in **native PHP (8.1+) with no framework** as a **modular monolith** with 
 - **Payments behind one interface** — pay at hotel, a local sandbox gateway, and PayPal Checkout (Orders v2) with server-side capture, idempotent return URL and automatic refunds.
 - **Signed payment webhooks** — `POST /webhooks/{provider}` verifies the signature (HMAC with timestamp for the sandbox, PayPal's verify API for PayPal), stores each event once (`UNIQUE(provider, event_id)`) and settles it on the queue, so a closed browser tab still confirms the booking.
 - **Outgoing webhooks for hotels** — each hotel can register up to 5 endpoints, pick events (`booking.created`, `confirmed`, `cancelled`, `checked_in`, `checked_out`), and receive `X-Nuzul-Signature` signed requests with retries, a delivery log, test pings and redelivery. URLs are checked against SSRF (public hosts only).
+- **Arabic and English** — every page, email, notification and validation message in both languages, with a full right-to-left layout for Arabic (Tajawal / El Messiri), Arabic plural rules, Arabic month names and SAR formatting. Visitors switch from the navbar; the choice is remembered, and emails go out in each guest's own language.
 - **In-app notifications** — a bell with live unread count for guests and hotel staff: new bookings, confirmations, cancellations, expiries, check-in/out, hotel approval and team changes.
 - **Built for scale** — stateless app (DB sessions), cache-aside with versioned invalidation, keyset pagination, no N+1, indexes checked by `EXPLAIN` in the test suite. 1.6M booked nights: availability p95 **3.5 ms**.
 - **Security by default** — CSRF on every write, strict CSP, escaped output, prepared statements only, rate-limited login, session fixation protection, open-redirect safe.
@@ -32,6 +33,13 @@ Built in **native PHP (8.1+) with no framework** as a **modular monolith** with 
 |  | ![Payment webhook events](docs/screenshots/admin-webhooks.png) |
 
 <p align="center"><img src="docs/screenshots/mobile-home.png" alt="Mobile home" width="300"></p>
+
+### Arabic (RTL)
+
+| | |
+|---|---|
+| ![Home in Arabic](docs/screenshots/ar-home.png) | ![Hotel overview in Arabic](docs/screenshots/ar-hotel-overview.png) |
+| ![Checkout in Arabic](docs/screenshots/ar-checkout.png) | ![Integrations in Arabic](docs/screenshots/ar-integrations.png) |
 
 ## Documentation
 

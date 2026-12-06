@@ -348,6 +348,12 @@ Transitions are enforced in one place, `BookingStatus::canTransitionTo()`, and c
 
 Listeners turn domain events into `notifications` rows for the guest and the hotel team (the user who caused the event is not notified). The navbar bell polls `/notifications/feed` (JSON, user-scoped) and renders with `textContent` only.
 
+## 6.4 Languages (Arabic / English)
+
+`App\Core\I18n\Translator` uses English text as the key, so a missing translation falls back to readable English. `resources/lang/ar.php` holds the Arabic lines; plural keys (`':count night|:count nights'`) map to the six CLDR Arabic forms. The `SetLocale` middleware picks the language from the `nuzul_locale` cookie, then `Accept-Language`, then `APP_LOCALE`, and the layout sets `<html lang dir>` and loads `rtl.css` for Arabic.
+
+Text that outlives the request is stored language-neutral: notifications keep an English template plus JSON parameters (dates and money as values, not formatted strings) and are rendered when read; emails are rendered inside `Translator::inLocale()` with the guest's `users.locale`. A test fails if any view string lacks an Arabic line.
+
 ## 7. Multi-tenancy and authorization
 
 * A **hotel is a tenant**. Staff membership is `hotel_staff(hotel_id, user_id, role)`.

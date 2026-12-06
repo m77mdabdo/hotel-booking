@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.2.0] — 2026-12
+
+### Added
+- Arabic / English interface: translator with English source keys, Arabic catalog, CLDR plural rules (six Arabic forms), localized dates and money, `__()` / `__n()` / `fdate()` helpers.
+- Right-to-left layout for Arabic (`rtl.css` over the template and Bootstrap 4), Arabic fonts, language switch in the navbar (cookie + saved on the account).
+- Language picked from the visitor's choice, then the browser's Accept-Language, then `APP_LOCALE`.
+- Emails written in the guest's language; notifications stored once and shown in each reader's language.
+- City search accepts Arabic names (e.g. الرياض).
+- Migration 0010: `users.locale`, `notifications.params`.
+- Test that fails when an interface string has no Arabic translation.
+
 ## [2.1.0] — 2026-12
 
 ### Added
