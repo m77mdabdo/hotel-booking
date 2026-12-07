@@ -1,0 +1,11 @@
+# Root of the project (e.g. XAMPP htdocs/hotel-booking).
+# Only public/ is web-accessible; source, .env and storage are never served.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<FilesMatch "^\.env">
+    Require all denied
+</FilesMatch>
+Options -Indexes
