@@ -16,9 +16,26 @@ return [
         'timezone' => Env::get('APP_TIMEZONE', 'Asia/Riyadh'),
         // Default language when the visitor has not chosen one and the browser sends no match: en or ar.
         'locale' => Env::get('APP_LOCALE', 'en'),
+        // Opens /install?key=... on a live server (first install and schema updates). At least 32 characters; remove after use.
+        'install_key' => (string) Env::get('INSTALL_KEY', ''),
         'middleware' => [
             App\Modules\Identity\Http\Middleware\LoadCurrentUser::class,
         ],
+    ],
+
+    // Shown in the top bar, footer and contact page; anything left empty is simply not shown.
+    'contact' => [
+        'phone' => (string) Env::get('CONTACT_PHONE', ''),
+        'email' => (string) Env::get('CONTACT_EMAIL', ''),
+        'partners_email' => (string) Env::get('CONTACT_PARTNERS_EMAIL', ''),
+        'address' => (string) Env::get('CONTACT_ADDRESS', ''),
+        'address_ar' => (string) Env::get('CONTACT_ADDRESS_AR', ''),
+        'hours' => (string) Env::get('CONTACT_HOURS', ''),
+        'social' => array_filter([
+            'X' => (string) Env::get('SOCIAL_X', ''),
+            'Instagram' => (string) Env::get('SOCIAL_INSTAGRAM', ''),
+            'LinkedIn' => (string) Env::get('SOCIAL_LINKEDIN', ''),
+        ], static fn (string $url) => str_starts_with($url, 'https://')),
     ],
 
     'database' => [

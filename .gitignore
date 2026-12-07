@@ -6,6 +6,7 @@
 !/storage/**/.gitkeep
 /public/uploads/*
 !/public/uploads/.gitkeep
+!/public/uploads/.htaccess
 /.phpunit.cache/
 /.phpunit.result.cache
 /coverage/

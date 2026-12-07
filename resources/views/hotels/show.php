@@ -1,7 +1,24 @@
 <?php
 /** @var App\Modules\Hotel\Domain\Hotel $hotel */
 /** @var list<App\Modules\Hotel\Domain\RoomType> $roomTypes */
-$this->layout('layouts/app', ['title' => $hotel->displayName(), 'description' => mb_strimwidth($hotel->displayDescription(), 0, 155, '…')]);
+$photosForSchema = array_map(static fn ($p) => image_url($p, '', 1600), array_slice($hotel->photos(), 0, 6));
+$prices = array_map(static fn ($t) => $t->basePrice, $roomTypes);
+$schema = array_filter([
+    '@context' => 'https://schema.org',
+    '@type' => 'Hotel',
+    'name' => $hotel->displayName(),
+    'description' => $hotel->displayDescription(),
+    'url' => absolute_url('/hotels/' . $hotel->slug),
+    'image' => array_values(array_filter($photosForSchema, static fn ($u) => str_starts_with($u, 'http'))),
+    'telephone' => $hotel->phone,
+    'starRating' => ['@type' => 'Rating', 'ratingValue' => $hotel->starRating],
+    'checkinTime' => $hotel->checkInTime,
+    'checkoutTime' => $hotel->checkOutTime,
+    'priceRange' => $prices !== [] ? money(min($prices), $hotel->currency) . ' – ' . money(max($prices), $hotel->currency) : null,
+    'address' => ['@type' => 'PostalAddress', 'streetAddress' => $hotel->address, 'addressLocality' => $hotel->city, 'addressCountry' => 'SA'],
+    'geo' => $hotel->latitude !== null ? ['@type' => 'GeoCoordinates', 'latitude' => $hotel->latitude, 'longitude' => $hotel->longitude] : null,
+], static fn ($v) => $v !== null && $v !== []);
+$this->layout('layouts/app', ['title' => $hotel->displayName(), 'description' => mb_strimwidth($hotel->displayDescription(), 0, 155, '…'), 'ogImage' => $hotel->photos()[0] ?? null, 'schema' => $schema]);
 $today = date('Y-m-d');
 $pricing = App\Modules\Hotel\Application\ExtrasService::PRICING;
 $photos = $hotel->photos();

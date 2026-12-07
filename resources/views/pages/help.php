@@ -1,5 +1,5 @@
 <?php
-$this->layout('layouts/app', ['title' => __('Help centre')]);
+$this->layout('layouts/app', ['title' => __('Help centre'), 'description' => __('Answers about booking, payment, tax invoices, Nuzul points, cancellation and reviews.')]);
 $groups = [
     'Booking' => [
         ['How do I know my room is really free?', 'Each room night can be sold once. If you can select a room, it is free at that moment; when you book, it is locked for you.'],

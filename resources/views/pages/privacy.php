@@ -1,5 +1,5 @@
 <?php
-$this->layout('layouts/app', ['title' => __('Privacy')]);
+$this->layout('layouts/app', ['title' => __('Privacy'), 'description' => __('What personal data Nuzul collects, why, which cookies it uses and your rights.')]);
 $sections = [
     ['What we collect', 'Your name, email, mobile number, bookings and the language you choose. Hotels see the guest details of their own bookings only.'],
     ['Why', 'To make and manage bookings, send confirmations and invoices, and prevent fraud.'],

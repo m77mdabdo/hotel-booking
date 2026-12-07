@@ -1,4 +1,4 @@
-<?php $this->layout('layouts/app', ['title' => __('Destinations')]) ?>
+<?php $this->layout('layouts/app', ['title' => __('Destinations'), 'description' => __('Hotels in nine Saudi destinations: Riyadh, Jeddah, Makkah, Madinah, AlUla, Abha, Al Khobar, the Red Sea coast and Tabuk.')]) ?>
 <?= $this->insert('partials/page-hero', ['heading' => __('Destinations'), 'crumb' => __('Destinations'), 'image' => $destinations[0]['image'] ?? null, 'sub' => __('Nine regions, from the Red Sea islands to the Asir mountains')]) ?>
 <section class="nz-section">
     <div class="container">

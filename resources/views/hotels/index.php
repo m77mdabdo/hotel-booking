@@ -3,7 +3,7 @@ $heading = $city !== '' ? __('Hotels in :city', ['city' => __($city)]) : __('All
 if ($stars !== null) {
     $heading = __n(':count-star hotels|:count-star hotels', $stars, ['count' => $stars]) . ($city !== '' ? ' · ' . __($city) : '');
 }
-$this->layout('layouts/app', ['title' => $city !== '' ? $heading : __('Hotels')]);
+$this->layout('layouts/app', ['title' => $city !== '' ? $heading : __('Hotels'), 'description' => $city !== '' ? __('Compare hotels in :city by class, price and guest rating, and book with live availability.', ['city' => __($city)]) : __('Compare hotels across Saudi Arabia by class, price and guest rating, and book with live availability.')]);
 $stayQuery = $stay ? ['check_in' => $stay->checkInString(), 'check_out' => $stay->checkOutString(), 'guests' => $guests] : [];
 $sub = $stay
     ? fdate($stay->checkIn, 'j M') . ' – ' . fdate($stay->checkOut, 'j M Y') . ' · ' . __n(':count night|:count nights', $stay->nights()) . ' · ' . __n(':count guest|:count guests', (int) $guests)

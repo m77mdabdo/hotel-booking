@@ -67,6 +67,7 @@ Photos are loaded from Unsplash (free licence). Hotel names, guests and reviews 
 | [Roadmap & work plan](docs/02-roadmap.md) | Phases with goal, files, requirements, acceptance criteria, tests and dependencies |
 | [Performance evidence](docs/03-performance.md) | Query plans, benchmark on 1.6M rows, concurrency proof |
 | [ADRs](docs/adr) | Modular monolith, inventory lock, money in minor units |
+| [Deploy on Hostinger](docs/deploy-hostinger.md) | Shared hosting step by step: PHP, database, `.env`, secure web installer, cron, SSL, search engines |
 
 ## Architecture in one picture
 
@@ -118,7 +119,8 @@ Demo accounts after seeding (password `Password123`, local only):
 
 | Command | Schedule | Purpose |
 |---|---|---|
-| `php bin/console queue:work mail` | always running (Supervisor/systemd) | sends booking emails |
+| `php bin/console schedule:run` | every minute (one cron line, works on shared hosting) | runs everything below once: queued emails and webhooks, expired holds, daily no-shows |
+| `php bin/console queue:work mail` | always running (Supervisor/systemd), VPS only | sends booking emails |
 | `php bin/console bookings:expire-holds` | every minute | releases unpaid online holds |
 | `php bin/console bookings:mark-no-shows` | daily 03:00 | marks missed arrivals |
 

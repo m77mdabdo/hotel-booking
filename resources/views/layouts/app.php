@@ -17,7 +17,9 @@ $theme = static fn (string $file): string => asset('theme/' . $file);
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title><?= e($title) ?></title>
-    <meta name="description" content="<?= e($description ?? __('Search hotels in Riyadh, Jeddah, AlUla and more. See live availability and book in under a minute.')) ?>">
+<?php $metaDescription = $description ?? __('Search hotels in Riyadh, Jeddah, AlUla and more. See live availability and book in under a minute.'); ?>
+    <meta name="description" content="<?= e($metaDescription) ?>">
+<?= $this->insert('partials/seo', ['title' => $title, 'metaDescription' => $metaDescription, 'ogImage' => $ogImage ?? null, 'schema' => $schema ?? null, 'noindex' => $noindex ?? false]) ?>
 <?= $this->insert('partials/head-assets') ?>
 <?= $this->section('head') ?>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='18' text-anchor='middle' fill='%230e6e73'%3EN%3C/text%3E%3C/svg%3E">
@@ -28,15 +30,19 @@ $theme = static fn (string $file): string => asset('theme/' . $file);
 <div class="wrap">
     <div class="container">
         <div class="row justify-content-between">
+            <?php $contact = app()->config()->get('contact'); ?>
             <div class="col d-flex align-items-center">
-                <p class="mb-0 phone"><span class="mailus"><?= e(__('Reservations:')) ?></span> <a href="tel:+966110000000" dir="ltr">+966 11 000 0000</a> <span class="d-none d-md-inline"><?= e(__('or')) ?> <span class="mailus"><?= e(__('email us:')) ?></span> <a href="mailto:stay@nuzul.test">stay@nuzul.test</a></span></p>
+                <p class="mb-0 phone">
+                    <?php if ($contact['phone'] !== ''): ?><span class="mailus"><?= e(__('Reservations:')) ?></span> <a href="tel:<?= e(preg_replace('/[^+\d]/', '', $contact['phone'])) ?>" dir="ltr"><?= e($contact['phone']) ?></a><?php endif ?>
+                    <?php if ($contact['email'] !== ''): ?><span class="d-none d-md-inline"><?= $contact['phone'] !== '' ? e(__('or')) . ' ' : '' ?><span class="mailus"><?= e(__('email us:')) ?></span> <a href="mailto:<?= e($contact['email']) ?>"><?= e($contact['email']) ?></a></span><?php endif ?>
+                </p>
             </div>
             <div class="col d-flex justify-content-end">
                 <div class="social-media">
                     <p class="mb-0 d-flex">
-                        <a href="#" class="d-flex align-items-center justify-content-center" aria-label="X"><span class="fa fa-twitter"></span></a>
-                        <a href="#" class="d-flex align-items-center justify-content-center" aria-label="Instagram"><span class="fa fa-instagram"></span></a>
-                        <a href="#" class="d-flex align-items-center justify-content-center" aria-label="LinkedIn"><span class="fa fa-linkedin"></span></a>
+                        <?php foreach ($contact['social'] as $network => $link): ?>
+                            <a href="<?= e($link) ?>" class="d-flex align-items-center justify-content-center" aria-label="<?= e($network) ?>" rel="noopener" target="_blank"><span class="fa fa-<?= e(['X' => 'twitter', 'Instagram' => 'instagram', 'LinkedIn' => 'linkedin'][$network]) ?>" aria-hidden="true"></span></a>
+                        <?php endforeach ?>
                     </p>
                 </div>
             </div>

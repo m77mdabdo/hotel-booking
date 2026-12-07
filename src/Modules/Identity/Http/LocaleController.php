@@ -30,7 +30,7 @@ final class LocaleController
     public function switch(Request $request): Response
     {
         $locale = $request->string('locale');
-        $back = $this->url->safeInternal($request->string('redirect'), $this->url->route('home'));
+        $back = self::withoutLangParameter($this->url->safeInternal($request->string('redirect'), $this->url->route('home')));
         if (!Translator::supports($locale)) {
             return Response::redirect($back);
         }
@@ -41,5 +41,18 @@ final class LocaleController
 
         return Response::redirect($back)
             ->withCookie(SetLocale::COOKIE, $locale, self::MAX_AGE, $this->url->basePath() ?: '/', $request->isSecure());
+    }
+
+    /** A ?lang= in the address would override the choice just made, so it is dropped. */
+    private static function withoutLangParameter(string $url): string
+    {
+        $parts = explode('?', $url, 2);
+        if (count($parts) === 1) {
+            return $url;
+        }
+        parse_str($parts[1], $query);
+        unset($query['lang']);
+
+        return $parts[0] . ($query === [] ? '' : '?' . http_build_query($query));
     }
 }

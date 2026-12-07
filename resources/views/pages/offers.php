@@ -1,4 +1,4 @@
-<?php $this->layout('layouts/app', ['title' => __('Offers')]) ?>
+<?php $this->layout('layouts/app', ['title' => __('Offers'), 'description' => __('Current promo codes for hotels across Saudi Arabia, plus how to earn and use Nuzul points.')]) ?>
 <?= $this->insert('partials/page-hero', ['heading' => __('Offers'), 'crumb' => __('Offers'), 'image' => 'https://images.unsplash.com/photo-1755545760275-abd2f1b8ed2c', 'sub' => __('Codes you can enter at checkout. The discount is checked and applied before you pay.')]) ?>
 <section class="nz-section">
     <div class="container">

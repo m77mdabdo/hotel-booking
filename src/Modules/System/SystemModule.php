@@ -8,6 +8,7 @@ use App\Core\Http\Middleware\Throttle;
 use App\Modules\Identity\Http\Middleware\Authenticate;
 use App\Modules\Identity\Http\Middleware\RequirePlatformAdmin;
 use App\Modules\System\Http\PagesController;
+use App\Modules\System\Http\SeoController;
 use App\Core\Container;
 use App\Core\Events\EventDispatcher;
 use App\Core\Http\Router;
@@ -26,6 +27,8 @@ final class SystemModule implements Module
     public function routes(Router $router): void
     {
         $router->get('/health', [HealthController::class, 'check'], 'health');
+        $router->get('/robots.txt', [SeoController::class, 'robots'], 'robots');
+        $router->get('/sitemap.xml', [SeoController::class, 'sitemap'], 'sitemap');
         $router->get('/install', [InstallController::class, 'show'], 'install');
         $router->post('/install', [InstallController::class, 'run'], 'install.run');
 
@@ -49,8 +52,13 @@ final class SystemModule implements Module
     {
         return [
             'db:seed' => static function () use ($container): int {
-                $summary = $container->get(DemoSeeder::class)->run();
-                echo $summary . "\n";
+                try {
+                    echo $container->get(DemoSeeder::class)->run() . "\n";
+                } catch (\RuntimeException $e) {
+                    fwrite(STDERR, $e->getMessage() . "\n");
+
+                    return 1;
+                }
 
                 return 0;
             },

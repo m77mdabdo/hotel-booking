@@ -1,5 +1,5 @@
 <?php
-$this->layout('layouts/app', ['title' => __('Terms of use')]);
+$this->layout('layouts/app', ['title' => __('Terms of use'), 'description' => __('Terms for booking hotels on Nuzul: prices, cancellation, payment, reviews and accounts.')]);
 $sections = [
     ['Bookings', 'A booking is a contract between you and the hotel. Nuzul shows the hotel\'s rates and rules and keeps the reservation. The hotel provides the stay.'],
     ['Prices', 'Prices are in Saudi riyals and include 15% VAT. Add-on services, discounts and points are listed on the booking and on the tax invoice.'],

@@ -1,4 +1,4 @@
-<?php $this->layout('layouts/app', ['title' => __('About Nuzul')]) ?>
+<?php $this->layout('layouts/app', ['title' => __('About Nuzul'), 'description' => __('Nuzul is a hotel booking platform for Saudi Arabia: live availability, VAT invoices, verified reviews and Arabic and English everywhere.')]) ?>
 <?= $this->insert('partials/page-hero', ['heading' => __('About Nuzul'), 'crumb' => __('About'), 'image' => 'https://images.unsplash.com/photo-1590959914819-b767b9fe4cfb']) ?>
 <section class="nz-section">
     <div class="container">

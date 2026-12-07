@@ -132,6 +132,16 @@ if (!function_exists('image_url')) {
     }
 }
 
+if (!function_exists('absolute_url')) {
+    /** Full address from APP_URL, for canonical links, sharing tags, sitemaps and emails. */
+    function absolute_url(string $path = '/'): string
+    {
+        $base = rtrim((string) app()->config()->get('app.url'), '/');
+
+        return $base . ($path === '/' ? '/' : '/' . ltrim($path, '/'));
+    }
+}
+
 if (!function_exists('image_srcset')) {
     /**
      * Responsive candidates for a CDN photo so phones get small files and retina screens get sharp ones.

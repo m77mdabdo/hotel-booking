@@ -48,6 +48,32 @@ $commands = [
 
         return 0;
     },
+    // One cron line for shared hosting (Hostinger: every minute):
+    //   php /home/USER/domains/DOMAIN/public_html/bin/console schedule:run
+    // Sends queued emails and webhooks, releases expired room holds, and once a day marks no-shows.
+    'schedule:run' => static function () use ($container, $app): int {
+        $worker = $container->get(DatabaseQueue::class);
+        foreach (['mail', 'webhooks', 'default'] as $queue) {
+            $handled = $worker->work($queue);
+            if ($handled > 0) {
+                echo "{$queue}: handled {$handled} job(s)\n";
+            }
+        }
+        $commands = $app->commands();
+        $commands['bookings:expire-holds']([]);
+        $stamp = dirname(__DIR__) . '/storage/cache/no-shows.' . date('Y-m-d');
+        if (date('G') >= 3 && !is_file($stamp)) {
+            $commands['bookings:mark-no-shows']([]);
+            touch($stamp);
+            foreach (glob(dirname(__DIR__) . '/storage/cache/no-shows.*') ?: [] as $old) {
+                if ($old !== $stamp) {
+                    unlink($old);
+                }
+            }
+        }
+
+        return 0;
+    },
     'routes' => static function () use ($container): int {
         foreach ($container->get(Router::class)->routes() as $route) {
             printf("%-10s %s\n", implode('|', $route->methods), $route->path);

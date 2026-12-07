@@ -13,6 +13,7 @@ use App\Core\Events\EventDispatcher;
 use App\Core\Http\ExceptionHandler;
 use App\Core\Http\Kernel;
 use App\Core\Http\Middleware\RenderExceptions;
+use App\Core\Http\Middleware\ForceHttps;
 use App\Core\Http\Middleware\SecurityHeaders;
 use App\Core\Http\Middleware\SetLocale;
 use App\Core\I18n\Translator;
@@ -159,12 +160,14 @@ final class Application
         ));
 
         $c->set(SecurityHeaders::class, fn () => new SecurityHeaders(str_starts_with((string) $config->get('app.url'), 'https')));
+        $c->set(ForceHttps::class, fn () => new ForceHttps((string) $config->get('app.url')));
 
         $c->set(Kernel::class, fn (Container $c) => new Kernel(
             $c,
             $c->get(Router::class),
             $c->get(ExceptionHandler::class),
             [
+                ForceHttps::class,
                 SecurityHeaders::class,
                 StartSession::class,
                 SetLocale::class,

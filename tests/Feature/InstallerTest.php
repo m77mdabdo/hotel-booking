@@ -69,4 +69,46 @@ final class InstallerTest extends AppTestCase
         self::assertStringContainsString('1 migration(s) applied', $this->post('/install')->body());
         self::assertSame(200, $this->get('/')->status(), 'the site works again after the update');
     }
+
+    private const KEY = 'k3y-for-tests-0123456789abcdef0123456789';
+
+    public function testLiveServerInstallNeedsTheKeyAndCreatesTheAdminWithTheTypedPassword(): void
+    {
+        $this->app->config()->set('app.env', 'production');
+        $this->app->config()->set('app.install_key', self::KEY);
+        $remote = ['REMOTE_ADDR' => '203.0.113.9'];
+
+        self::assertSame(404, $this->app->handle(\App\Core\Http\Request::create('GET', '/install', [], $remote))->status(), 'no key');
+        self::assertSame(404, $this->app->handle(\App\Core\Http\Request::create('GET', '/install', ['key' => 'wrong'], $remote))->status(), 'wrong key');
+        $page = $this->app->handle(\App\Core\Http\Request::create('GET', '/install', ['key' => self::KEY], $remote));
+        self::assertSame(200, $page->status());
+        self::assertStringContainsString('admin_password', $page->body());
+
+        $weak = $this->post('/install', ['key' => self::KEY, 'admin_name' => 'Mohamed', 'admin_email' => 'owner@site.test', 'admin_password' => 'short', 'admin_password_confirmation' => 'short'], true, $remote);
+        self::assertTrue($weak->isRedirect(), 'a weak password is refused');
+        self::assertSame(0, (int) $this->db->scalar('SELECT COUNT(*) FROM users'));
+
+        $done = $this->post('/install', ['key' => self::KEY, 'admin_name' => 'Mohamed', 'admin_email' => 'Owner@Site.test', 'admin_password' => 'Strong-Pass-2026', 'admin_password_confirmation' => 'Strong-Pass-2026', 'demo' => '1'], true, $remote);
+        self::assertSame(200, $done->status(), $done->body());
+        self::assertSame('platform_admin', $this->db->scalar('SELECT role FROM users WHERE email = ?', ['owner@site.test']));
+        self::assertGreaterThan(20, (int) $this->db->scalar('SELECT COUNT(*) FROM hotels'), 'the demo catalog is loaded');
+
+        $this->app->config()->set('app.env', 'testing');
+        self::assertTrue($this->post('/login', ['email' => 'owner@site.test', 'password' => 'Strong-Pass-2026'])->isRedirect());
+        $this->post('/logout');
+        $demo = $this->post('/login', ['email' => 'owner@nuzul.test', 'password' => 'Password123']);
+        self::assertNull($this->app->container()->get(\App\Modules\Identity\Contracts\CurrentUser::class)->id(), 'demo accounts cannot sign in on a live install');
+        self::assertFalse($demo->isRedirect() && str_contains((string) $demo->header('Location'), '/manage'));
+
+        $this->app->config()->set('app.env', 'production');
+        self::assertSame(404, $this->app->handle(\App\Core\Http\Request::create('GET', '/install', ['key' => self::KEY], $remote))->status(), 'closed once installed');
+    }
+
+    public function testShortKeysNeverOpenTheInstaller(): void
+    {
+        $this->app->config()->set('app.env', 'production');
+        $this->app->config()->set('app.install_key', 'short-key');
+
+        self::assertSame(404, $this->get('/install', ['key' => 'short-key'])->status());
+    }
 }

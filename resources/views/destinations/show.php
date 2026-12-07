@@ -1,5 +1,5 @@
 <?php
-$this->layout('layouts/app', ['title' => $destination['label'], 'description' => $destination['tagline']]);
+$this->layout('layouts/app', ['title' => $destination['label'], 'description' => $destination['tagline'], 'ogImage' => $destination['image']]);
 $mapHotels = array_map(static fn (array $h) => [
     'name' => $h['name'], 'stars' => $h['stars'], 'rating' => $h['rating'], 'lat' => $h['latitude'], 'lng' => $h['longitude'],
     'price' => $h['price_from'] !== null ? money($h['price_from'], $h['currency']) : null,

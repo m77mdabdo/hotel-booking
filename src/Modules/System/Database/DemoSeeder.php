@@ -71,6 +71,34 @@ final class DemoSeeder
 
         $hash = $this->hasher->hash(self::PASSWORD);
         $admin = $this->users->create('Platform Admin', 'admin@nuzul.test', '+966500000001', $hash, User::ROLE_PLATFORM_ADMIN);
+
+        return $this->seed($admin->id, $hash) . "\nLogin with any of: admin@ / owner@ / manager@ / reception@ / guest@nuzul.test — password: " . self::PASSWORD;
+    }
+
+    /**
+     * Demo catalog for a public showcase: the same hotels, destinations, stays and reviews, but every
+     * demo account gets a random password nobody knows, so the only way in is the admin created here.
+     */
+    public function runForShowcase(): string
+    {
+        if ((int) $this->db->scalar("SELECT COUNT(*) FROM users WHERE role <> 'platform_admin'") > 0) {
+            throw new RuntimeException('The demo catalog can only be loaded into an empty site.');
+        }
+
+        $adminId = (int) $this->db->scalar("SELECT MIN(id) FROM users WHERE role = 'platform_admin'");
+        if ($adminId === 0) {
+            throw new RuntimeException('Create the platform admin before loading the demo catalog.');
+        }
+
+        $summary = $this->seed($adminId, $this->hasher->hash(bin2hex(random_bytes(24))));
+        // Demo guests have made-up addresses: drop their queued booking emails instead of sending them.
+        $this->db->execute("DELETE FROM jobs WHERE queue = 'mail'");
+
+        return $summary;
+    }
+
+    private function seed(int $adminId, string $hash): string
+    {
         $owner = $this->users->create('Khalid Al-Harbi', 'owner@nuzul.test', '+966500000002', $hash);
         $manager = $this->users->create('Sara Al-Qahtani', 'manager@nuzul.test', '+966500000003', $hash);
         $reception = $this->users->create('Omar Front Desk', 'reception@nuzul.test', '+966500000004', $hash);
@@ -90,7 +118,7 @@ final class DemoSeeder
             $hotel = $this->hotels->create($owner->id, $entry['hotel']);
             $hotelIds[$index] = $hotel->id;
             if ($entry['live']) {
-                $this->administration->changeStatus($hotel->id, HotelStatus::Active, $admin->id);
+                $this->administration->changeStatus($hotel->id, HotelStatus::Active, $adminId);
             }
             if ($index === 0) {
                 $this->staff->add($hotel->id, $manager->id, StaffRole::Manager);
@@ -123,11 +151,11 @@ final class DemoSeeder
 
         // Promo codes: one for the whole platform, one for the flagship hotel.
         $this->promoCodes->create(null, ['code' => 'WELCOME10', 'description' => 'Welcome offer: 10% off your first stay', 'discount_type' => 'percent', 'discount_value' => '10',
-            'max_discount' => '300', 'min_nights' => 1, 'starts_on' => null, 'ends_on' => null, 'max_uses' => null, 'max_uses_per_user' => 1], $admin->id);
+            'max_discount' => '300', 'min_nights' => 1, 'starts_on' => null, 'ends_on' => null, 'max_uses' => null, 'max_uses_per_user' => 1], $adminId);
         $this->promoCodes->create($hotelIds[0], ['code' => 'NAJD-WEEKEND', 'description' => 'SAR 150 off weekend stays of two nights or more', 'discount_type' => 'fixed', 'discount_value' => '150',
             'max_discount' => null, 'min_nights' => 2, 'starts_on' => null, 'ends_on' => null, 'max_uses' => 200, 'max_uses_per_user' => 2], $owner->id);
         $this->promoCodes->create(null, ['code' => 'REDSEA15', 'description' => 'Red Sea season: 15% off three nights or more', 'discount_type' => 'percent', 'discount_value' => '15',
-            'max_discount' => '2500', 'min_nights' => 3, 'starts_on' => null, 'ends_on' => null, 'max_uses' => 500, 'max_uses_per_user' => 1], $admin->id);
+            'max_discount' => '2500', 'min_nights' => 3, 'starts_on' => null, 'ends_on' => null, 'max_uses' => 500, 'max_uses_per_user' => 1], $adminId);
 
         // Past stays with reviews, invoices and earned points — the history a running platform has.
         $reviewCount = $this->seedHistory($hotelIds, $roomTypeIds, $guest);
@@ -164,12 +192,11 @@ final class DemoSeeder
         $this->cache->delete('destinations.all');
 
         return sprintf(
-            "Seeded %d destinations, %d hotels, %d bookings and %d reviews.\nLogin with any of: admin@ / owner@ / manager@ / reception@ / guest@nuzul.test — password: %s",
+            'Seeded %d destinations, %d hotels, %d bookings and %d reviews.',
             count(DemoCatalog::destinations()),
             count(DemoCatalog::hotels()),
             $count,
             $reviewCount,
-            self::PASSWORD,
         );
     }
 

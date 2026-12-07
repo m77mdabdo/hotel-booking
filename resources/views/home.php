@@ -1,5 +1,11 @@
 <?php
-$this->layout('layouts/app');
+$this->layout('layouts/app', ['ogImage' => $destinations[0]['image'] ?? null, 'schema' => [
+    '@context' => 'https://schema.org',
+    '@type' => 'WebSite',
+    'name' => __($appName),
+    'url' => absolute_url('/'),
+    'potentialAction' => ['@type' => 'SearchAction', 'target' => absolute_url('/hotels') . '?city={city}', 'query-input' => 'required name=city'],
+]]);
 $heroes = array_slice(array_values(array_filter($destinations, static fn (array $d) => $d['image'] !== null)), 0, 4);
 $starTotals = [];
 ?>

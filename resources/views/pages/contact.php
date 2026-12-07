@@ -1,4 +1,4 @@
-<?php $this->layout('layouts/app', ['title' => __('Contact us')]) ?>
+<?php $this->layout('layouts/app', ['title' => __('Contact us'), 'description' => __('Send the Nuzul team a message about a booking, a payment or listing your hotel. We reply within one working day.')]) ?>
 <?= $this->insert('partials/page-hero', ['heading' => __('Contact us'), 'crumb' => __('Contact'), 'image' => 'https://images.unsplash.com/photo-1621293954908-907159247fc8']) ?>
 <section class="nz-section">
     <div class="container">
@@ -25,11 +25,12 @@
                 </form>
             </div>
             <div class="col-lg-5">
+                <?php $contact = app()->config()->get('contact'); $address = locale() === 'ar' && $contact['address_ar'] !== '' ? $contact['address_ar'] : $contact['address']; ?>
                 <dl class="nz-contact">
-                    <dt><?= e(__('Reservations')) ?></dt><dd><a href="tel:+966110000000" dir="ltr">+966 11 000 0000</a><br><span class="nz-muted"><?= e(__('Every day, 8:00–23:00')) ?></span></dd>
-                    <dt><?= e(__('Email')) ?></dt><dd><a href="mailto:stay@nuzul.test">stay@nuzul.test</a></dd>
-                    <dt><?= e(__('Hotel partners')) ?></dt><dd><a href="mailto:partners@nuzul.test">partners@nuzul.test</a></dd>
-                    <dt><?= e(__('Office')) ?></dt><dd><?= e(__('King Fahd Road, Al Olaya, Riyadh 12214')) ?></dd>
+                    <?php if ($contact['phone'] !== ''): ?><dt><?= e(__('Reservations')) ?></dt><dd><a href="tel:<?= e(preg_replace('/[^+\d]/', '', $contact['phone'])) ?>" dir="ltr"><?= e($contact['phone']) ?></a><?php if ($contact['hours'] !== ''): ?><br><span class="nz-muted"><?= e(__('Every day, :hours', ['hours' => $contact['hours']])) ?></span><?php endif ?></dd><?php endif ?>
+                    <?php if ($contact['email'] !== ''): ?><dt><?= e(__('Email')) ?></dt><dd><a href="mailto:<?= e($contact['email']) ?>"><?= e($contact['email']) ?></a></dd><?php endif ?>
+                    <?php if ($contact['partners_email'] !== ''): ?><dt><?= e(__('Hotel partners')) ?></dt><dd><a href="mailto:<?= e($contact['partners_email']) ?>"><?= e($contact['partners_email']) ?></a></dd><?php endif ?>
+                    <?php if ($address !== ''): ?><dt><?= e(__('Office')) ?></dt><dd><?= e($address) ?></dd><?php endif ?>
                 </dl>
             </div>
         </div>

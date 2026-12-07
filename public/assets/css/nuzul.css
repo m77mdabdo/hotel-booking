@@ -398,3 +398,9 @@ html[dir="rtl"] .nz-starinput { flex-direction: row-reverse; }
   .nz-mosaic-tile img, .nz-lightbox, .nz-lightbox-stage img { transition: none; }
   .nz-mosaic-tile:hover img { transform: none; }
 }
+
+/* Installer requirement list */
+.nz-reqs { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 6px; font-size: 14px; }
+.nz-reqs li { display: flex; gap: 8px; align-items: baseline; }
+.nz-reqs .is-ok .fa { color: var(--nz-teal); }
+.nz-reqs .is-missing { color: #a12a2a; font-weight: 500; }

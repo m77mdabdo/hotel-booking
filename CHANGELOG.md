@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.5.0] — 2026-12
+
+### Added
+- Live-server installer: `/install?key=INSTALL_KEY` creates the tables and the platform admin with the password typed there, shows a server requirements check, and can load the demo catalog with locked demo accounts. Closes itself once installed.
+- `php bin/console schedule:run`: one cron line for shared hosting (queues, expired holds, daily no-shows).
+- SEO: canonical links, Arabic/English alternates (`?lang=ar|en`), `robots.txt`, `sitemap.xml`, Open Graph/Twitter tags, `Hotel` and `WebSite` structured data, a description on every public page, and `noindex` on private pages and outside production.
+- Contact details and social links come from `.env` (`CONTACT_*`, `SOCIAL_*`); empty ones are hidden.
+- Hostinger deployment guide (`docs/deploy-hostinger.md`).
+
+### Security
+- Plain-http visits redirect to https when `APP_URL` is https.
+- Scripts can never run from `public/uploads`.
+- Responses send `Vary: Cookie, Accept-Language`.
+
+### Changed
+- gzip compression and expiry headers for static files.
+
 ## [2.4.0] — 2026-12
 
 ### Added
