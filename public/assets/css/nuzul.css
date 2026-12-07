@@ -346,7 +346,7 @@ html[dir="rtl"] .nz-starinput { flex-direction: row-reverse; }
 [id="overview"], [id="rooms"], [id="location"], [id="reviews"], [id="book"] { scroll-margin-top: 64px; }
 
 .nz-h2 { font-size: 30px; margin: 0 0 14px; }
-.nz-highlights { list-style: none; padding: 0; margin: 0 0 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.nz-highlights { list-style: none; padding: 0; margin: 0 0 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
 .nz-highlights li { display: flex; gap: 14px; padding: 18px; border: 1px solid var(--nz-line); border-radius: 12px; background: #fff; }
 .nz-highlights strong { display: block; color: var(--nz-ink); font-weight: 600; margin-bottom: 2px; }
 .nz-highlights p { margin: 0; color: var(--nz-muted); font-size: 15px; line-height: 1.6; }

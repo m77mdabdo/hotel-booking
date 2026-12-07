@@ -283,7 +283,7 @@ if ($reviewSummary['count'] > 0) {
 <div class="nz-lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-label="<?= e(__('Photos of :hotel', ['hotel' => $hotel->displayName()])) ?>">
     <button type="button" class="nz-lightbox-close" data-lightbox-close aria-label="<?= e(__('Close')) ?>"><span class="fa fa-times" aria-hidden="true"></span></button>
     <button type="button" class="nz-lightbox-nav nz-lightbox-prev" data-lightbox-prev aria-label="<?= e(__('Previous photo')) ?>"><span class="fa fa-chevron-left flip-rtl" aria-hidden="true"></span></button>
-    <figure class="nz-lightbox-stage"><img alt="" data-lightbox-img><figcaption class="num" data-lightbox-count></figcaption></figure>
+    <figure class="nz-lightbox-stage"><img alt="" data-lightbox-img><figcaption class="num" dir="ltr" data-lightbox-count></figcaption></figure>
     <button type="button" class="nz-lightbox-nav nz-lightbox-next" data-lightbox-next aria-label="<?= e(__('Next photo')) ?>"><span class="fa fa-chevron-right flip-rtl" aria-hidden="true"></span></button>
     <div class="nz-lightbox-strip" data-lightbox-strip></div>
 </div>
