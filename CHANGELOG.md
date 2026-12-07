@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.4.0] — 2026-12
+
+### Added
+- Hotel photo galleries (up to 12 photos) with a mosaic and a full-screen viewer; highlights ("what stands out") in English and Arabic, editable by the hotel.
+- Suggested hotels on every hotel page: same city closest in class, and the same class in other destinations.
+- Responsive `srcset` photos across the site (up to 3200 px for high-density screens).
+- Migration 0014 (`hotels.gallery`, `hotels.highlights`).
+
+### Fixed
+- Line splitting of Arabic text in forms (the `\R` pattern now runs in UTF-8 mode).
+
 ## [2.3.0] — 2026-12
 
 ### Added

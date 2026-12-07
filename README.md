@@ -20,6 +20,7 @@ Built in **native PHP (8.1+) with no framework** as a **modular monolith** with 
 - **Verified guest reviews** — only the guest who completed the stay can review it, once, within 90 days; aspect scores, public hotel replies and platform moderation keep the hotel average honest.
 - **VAT invoices** — 15% VAT-inclusive tax invoices with gap-free numbering per hotel, the ZATCA phase-1 QR code, credit notes on cancellation and a printable A4 layout.
 - **Company bookings** — up to five rooms in one all-or-nothing booking, invoiced to a company name and VAT number.
+- **Hotel pages that sell the stay** — a photo mosaic with a full-screen viewer (keyboard, swipe, RTL), sharp responsive photos up to 3200 px, "what stands out" highlights in Arabic and English, the guests' top-rated aspects with a quote, nearby places, and suggested hotels in the same city and in other destinations.
 - **In-app notifications** — a bell with live unread count for guests and hotel staff: new bookings, confirmations, cancellations, expiries, check-in/out, hotel approval and team changes.
 - **Built for scale** — stateless app (DB sessions), cache-aside with versioned invalidation, keyset pagination, no N+1, indexes checked by `EXPLAIN` in the test suite. 1.6M booked nights: availability p95 **3.5 ms**.
 - **Security by default** — CSRF on every write, strict CSP, escaped output, prepared statements only, rate-limited login, session fixation protection, open-redirect safe.
@@ -46,7 +47,8 @@ Built in **native PHP (8.1+) with no framework** as a **modular monolith** with 
 |---|---|
 | ![Home](docs/screenshots/v23-ar-home.jpg) | ![Destinations](docs/screenshots/v23-ar-destinations.jpg) |
 | ![Hotel map filtered by city](docs/screenshots/v23-ar-map.jpg) | ![Hotel page](docs/screenshots/v23-ar-hotel.jpg) |
-| ![Offers](docs/screenshots/v23-ar-offers.jpg) | |
+| ![Offers](docs/screenshots/v23-ar-offers.jpg) | ![Hotel gallery](docs/screenshots/v24-ar-hotel-gallery.jpg) |
+| ![Hotel highlights](docs/screenshots/v24-ar-hotel-highlights.jpg) | ![Island resort](docs/screenshots/v24-ar-hotel-resort.jpg) |
 
 Photos are loaded from Unsplash (free licence). Hotel names, guests and reviews in the demo data are fictional.
 
