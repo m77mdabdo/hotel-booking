@@ -94,13 +94,15 @@ jobs:
           SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
           SSH_USER: ${{ secrets.SSH_USER || 'u109745148' }}
           RUN_MIGRATIONS: ${{ inputs.run_migrations || 'false' }}
+          # The live site is a public demo: one-click demo accounts, data restored nightly.
+          DEMO: 'true'
         run: |
           ssh_opts=(-i ~/.ssh/deploy_key -p "$SSH_PORT" -o StrictHostKeyChecking=yes -o BatchMode=yes)
           archive="/home/$SSH_USER/hotels-release-$RELEASE.tgz"
           scp -i ~/.ssh/deploy_key -P "$SSH_PORT" -o StrictHostKeyChecking=yes -o BatchMode=yes \
             "$RUNNER_TEMP/release.tgz" "$SSH_USER@$SSH_HOST:$archive"
           ssh "${ssh_opts[@]}" "$SSH_USER@$SSH_HOST" \
-            "RELEASE='$RELEASE' ARCHIVE='$archive' RUN_MIGRATIONS='$RUN_MIGRATIONS' bash -s" \
+            "RELEASE='$RELEASE' ARCHIVE='$archive' RUN_MIGRATIONS='$RUN_MIGRATIONS' DEMO='$DEMO' bash -s" \
             < bin/deploy-remote.sh
 
       - name: Roll back to the previous release

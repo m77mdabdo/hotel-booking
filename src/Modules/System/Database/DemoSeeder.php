@@ -97,6 +97,24 @@ final class DemoSeeder
         return $summary;
     }
 
+    /**
+     * Live demo: the full catalog plus one account per role. Nobody knows their passwords;
+     * visitors enter them with the one-click buttons on the login page (DEMO_MODE=true).
+     */
+    public function runForDemo(): string
+    {
+        if ((int) $this->db->scalar('SELECT COUNT(*) FROM users') > 0) {
+            throw new RuntimeException('The demo can only be loaded into an empty database.');
+        }
+
+        $hash = $this->hasher->hash(bin2hex(random_bytes(24)));
+        $admin = $this->users->create('Platform Admin', 'admin@nuzul.test', '+966500000001', $hash, User::ROLE_PLATFORM_ADMIN);
+        $summary = $this->seed($admin->id, $hash);
+        $this->db->execute("DELETE FROM jobs WHERE queue = 'mail'");
+
+        return $summary;
+    }
+
     private function seed(int $adminId, string $hash): string
     {
         $owner = $this->users->create('Khalid Al-Harbi', 'owner@nuzul.test', '+966500000002', $hash);
