@@ -52,6 +52,15 @@ final class Migrator
         return array_keys($this->pending($ran));
     }
 
+    /**
+     * True once the migrations table exists. Throws when the database cannot be reached,
+     * so a deploy never mistakes a connection failure for a fresh install.
+     */
+    public function isInstalled(): bool
+    {
+        return $this->db->select("SHOW TABLES LIKE 'migrations'") !== [];
+    }
+
     /** Drops every table — only for tests and `migrate:fresh` in local env. */
     public function dropAll(): void
     {

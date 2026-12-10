@@ -18,7 +18,16 @@ $commands = [
 
         return 0;
     },
-    'migrate:fresh' => static function () use ($container, $app): int {
+    'migrate:status' => static function () use ($container): int {
+        $migrator = $container->get(Migrator::class);
+        echo 'Installed: ' . ($migrator->isInstalled() ? 'yes' : 'no') . "\n";
+        foreach ($migrator->pendingNames() as $name) {
+            echo "Pending: {$name}\n";
+        }
+
+        return 0;
+    },
+    'migrate:fresh' =>static function () use ($container, $app): int {
         if ($app->config()->get('app.env') === 'production') {
             fwrite(STDERR, "Refusing to drop tables in production.\n");
 
