@@ -19,7 +19,27 @@
                 </div>
                 <div class="form-group mb-0"><input type="submit" value="<?= e(__('Sign in')) ?>" class="btn btn-primary py-3 px-4 btn-block"></div>
             </form>
-            <?php if (app()->config()->get('app.env') !== 'production'): ?>
+            <?php if (app()->config()->get('app.demo')): ?>
+                <div class="demo-login">
+                    <h4><?= e(__('Try the live demo')) ?></h4>
+                    <p><?= e(__('Sign in with one click as any role. The demo data is restored every night.')) ?></p>
+                    <div class="demo-login__roles">
+                        <?php foreach ([
+                            'guest' => __('Guest'),
+                            'owner' => __('Hotel owner'),
+                            'manager' => __('Hotel manager'),
+                            'reception' => __('Reception'),
+                            'admin' => __('Platform admin'),
+                        ] as $role => $label): ?>
+                            <form method="post" action="<?= e(route('demo.login')) ?>">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="role" value="<?= e($role) ?>">
+                                <button type="submit" class="btn btn-outline-primary"><?= e($label) ?></button>
+                            </form>
+                        <?php endforeach ?>
+                    </div>
+                </div>
+            <?php elseif (app()->config()->get('app.env') !== 'production'): ?>
                 <div class="demo-box"><strong><?= e(__('Demo accounts')) ?></strong> <?= e(__('(local only) — password')) ?> <code>Password123</code><br>
                     <code>guest@nuzul.test</code> · <code>owner@nuzul.test</code> · <code>reception@nuzul.test</code> · <code>admin@nuzul.test</code></div>
             <?php endif ?>

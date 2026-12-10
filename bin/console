@@ -69,6 +69,15 @@ $commands = [
             }
         }
         $commands = $app->commands();
+        // Live demo: restore the original data once a night, from 03:00.
+        // The stamp lives outside storage/cache because the reset empties that folder.
+        if ($app->config()->get('app.demo') && date('G') >= 3) {
+            $demoStamp = dirname(__DIR__) . '/storage/demo-reset.stamp';
+            if (@file_get_contents($demoStamp) !== date('Y-m-d')) {
+                file_put_contents($demoStamp, date('Y-m-d'));
+                $commands['demo:reset']([]);
+            }
+        }
         $commands['bookings:expire-holds']([]);
         $stamp = dirname(__DIR__) . '/storage/cache/no-shows.' . date('Y-m-d');
         if (date('G') >= 3 && !is_file($stamp)) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Identity\Application;
 
 use App\Core\Session\Session;
+use App\Core\Support\Clock;
 use App\Modules\Identity\Contracts\CurrentUser;
 use App\Modules\Identity\Domain\InvalidCredentials;
 use App\Modules\Identity\Domain\User;
@@ -14,6 +15,8 @@ final class Authenticator implements CurrentUser
 {
     private const SESSION_KEY = 'auth.user_id';
 
+    private const DEMO_UNTIL_KEY = 'auth.demo_until';
+
     private ?User $user = null;
 
     private bool $resolved = false;
@@ -22,6 +25,7 @@ final class Authenticator implements CurrentUser
         private readonly UserRepository $users,
         private readonly PasswordHasher $hasher,
         private readonly Session $session,
+        private readonly Clock $clock,
     ) {
     }
 
@@ -51,6 +55,13 @@ final class Authenticator implements CurrentUser
         $this->resolved = true;
     }
 
+    /** Signs a visitor in to a shared demo account for a limited number of hours. */
+    public function loginForDemo(User $user, int $hours): void
+    {
+        $this->login($user);
+        $this->session->put(self::DEMO_UNTIL_KEY, $this->clock->now()->getTimestamp() + max(1, $hours) * 3600);
+    }
+
     public function logout(): void
     {
         $this->session->invalidate();
@@ -63,6 +74,11 @@ final class Authenticator implements CurrentUser
         if (!$this->resolved) {
             $this->resolved = true;
             $id = $this->session->get(self::SESSION_KEY);
+            $demoUntil = $this->session->get(self::DEMO_UNTIL_KEY);
+            if (is_int($demoUntil) && $this->clock->now()->getTimestamp() >= $demoUntil) {
+                $this->session->invalidate();
+                $id = null;
+            }
             if (is_int($id)) {
                 $user = $this->users->findById($id);
                 $this->user = $user !== null && $user->isActive ? $user : null;
