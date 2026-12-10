@@ -88,9 +88,10 @@ no-shows once a day. Use the path shown in *File Manager* for your account.
 over SSH and `bin/deploy-remote.sh` switches `~/apps/hotels/current` to it (layout, shared `.env`,
 `storage` and `uploads` are described at the top of that script). Setup, once:
 
-1. Repository *Settings → Environments → production*, add the secrets `SSH_HOST`, `SSH_PORT`,
-   `SSH_USER`, `SSH_PRIVATE_KEY` (a key whose public half is in hPanel → SSH access) and
-   `SSH_KNOWN_HOSTS` (`ssh-keyscan -p <port> <host>`).
+1. Repository *Settings → Environments → production*, add the secrets `SSH_PRIVATE_KEY` (a key
+   whose public half is in hPanel → SSH access) and `SSH_KNOWN_HOSTS`
+   (`ssh-keyscan -p <port> <host>`). Host, port and user default to the hPanel values in the
+   workflow; set `SSH_HOST`, `SSH_PORT` or `SSH_USER` to override them.
 2. Run the workflow once by hand (*Actions → Deploy to Hostinger → Run workflow*). The first run
    copies `.env` and photos from a hand-uploaded `public_html/hotels`, moves that folder aside
    (kept in `~/apps/hotels/manual-upload-*`) and replaces it with a link to `current`.
