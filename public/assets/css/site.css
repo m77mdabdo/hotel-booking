@@ -129,6 +129,13 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, input:focus-visible, 
 
 .auth-card { max-width: 460px; margin: -120px auto 0; position: relative; z-index: 3; }
 .auth-card .appointment-form { margin-top: 0 !important; }
+.demo-login { margin-top: 16px; padding: 20px 24px; background: #fff; border: 1px solid var(--line); }
+.demo-login h4 { font-size: 18px; margin: 0 0 4px; color: var(--ink); }
+.demo-login p { font-size: 14px; color: var(--muted); margin: 0 0 16px; }
+.demo-login__roles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.demo-login__roles form { margin: 0; }
+.demo-login__roles .btn { width: 100%; padding: 10px 12px; font-size: 14px; border-radius: 8px; }
+.demo-login__roles form:last-child { grid-column: 1 / -1; }
 .demo-box { margin-top: 18px; padding: 14px 16px; background: var(--sand); font-size: 13px; color: var(--muted); }
 
 .test-card { padding: 18px 20px; background: #111; color: #f2e9dd; letter-spacing: .1em; font-variant-numeric: tabular-nums; }

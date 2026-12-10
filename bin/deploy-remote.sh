@@ -26,6 +26,8 @@ set -euo pipefail
 
 : "${RELEASE:?}" "${ARCHIVE:?}"
 RUN_MIGRATIONS="${RUN_MIGRATIONS:-false}"
+# true: the site runs as a public live demo (see DEMO_MODE in .env.example).
+DEMO="${DEMO:-false}"
 PHP="${PHP_BIN:-/usr/bin/php}"
 APP_DIR="${APP_DIR:-$HOME/apps/hotels}"
 SITE_URL="${SITE_URL:-https://hotels.mohamedabdoo.com}"
@@ -51,6 +53,11 @@ if [ ! -f "$shared/.env" ] && [ -d "$SITE_LINK" ] && [ ! -L "$SITE_LINK" ] && [ 
     fi
 fi
 [ -f "$shared/.env" ] || { echo "::error::Missing $shared/.env — create it on the server first." >&2; exit 1; }
+
+if [ "$DEMO" = "true" ] && ! grep -q '^DEMO_MODE=' "$shared/.env"; then
+    log "Turning on demo mode"
+    printf '\nDEMO_MODE=true\n' >> "$shared/.env"
+fi
 
 log "Unpacking release $RELEASE"
 mkdir -p "$release_dir"
@@ -114,6 +121,11 @@ if [ "$pending" -gt 0 ] && printf '%s' "$status_out" | grep -q '^Installed: yes'
 
     log "Migrating"
     "$PHP" bin/console migrate
+fi
+
+if printf '%s' "$status_out" | grep -q '^Installed: no' && grep -q '^DEMO_MODE=true' "$shared/.env"; then
+    log "Empty database in demo mode: loading the demo"
+    "$PHP" bin/console demo:reset
 fi
 
 previous="$(readlink "$APP_DIR/current" 2>/dev/null || true)"
