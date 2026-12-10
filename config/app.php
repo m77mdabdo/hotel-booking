@@ -18,6 +18,10 @@ return [
         'locale' => Env::get('APP_LOCALE', 'en'),
         // Opens /install?key=... on a live server (first install and schema updates). At least 32 characters; remove after use.
         'install_key' => (string) Env::get('INSTALL_KEY', ''),
+        // Public showcase: one-click demo accounts on the login page, demo data restored every night.
+        'demo' => filter_var(Env::get('DEMO_MODE', false), FILTER_VALIDATE_BOOLEAN),
+        // How long a one-click demo sign-in lasts, in hours.
+        'demo_session_hours' => (int) Env::get('DEMO_SESSION_HOURS', 12),
         'middleware' => [
             App\Modules\Identity\Http\Middleware\LoadCurrentUser::class,
         ],

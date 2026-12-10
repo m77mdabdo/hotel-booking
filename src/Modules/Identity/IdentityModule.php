@@ -16,6 +16,7 @@ use App\Modules\Identity\Contracts\UserAdministration;
 use App\Modules\Identity\Contracts\UserDirectory;
 use App\Modules\Identity\Http\AccountController;
 use App\Modules\Identity\Http\AuthController;
+use App\Modules\Identity\Http\DemoLoginController;
 use App\Modules\Identity\Http\LocaleController;
 use App\Modules\Identity\Http\Middleware\Authenticate;
 use App\Modules\Identity\Http\Middleware\RedirectIfAuthenticated;
@@ -40,6 +41,7 @@ final class IdentityModule implements Module
             $r->post('/login', [AuthController::class, 'login'])->middleware(Throttle::class . ':login,5,60');
             $r->get('/register', [AuthController::class, 'showRegister'], 'register');
             $r->post('/register', [AuthController::class, 'register'])->middleware(Throttle::class . ':register,10,3600');
+            $r->post('/demo-login', [DemoLoginController::class, 'login'], 'demo.login')->middleware(Throttle::class . ':demo,20,60');
         });
 
         $router->group('', [Authenticate::class], function (Router $r): void {
