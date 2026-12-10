@@ -381,7 +381,8 @@
   <script src="js/owl.carousel.min.js"></script>
   <script src="js/jquery.magnific-popup.min.js"></script>
   <script src="js/scrollax.min.js"></script>
-  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBVWaKrjvy3MaE7SQ74_uJiULgl1JY0H2s&sensor=false"></script>
+  <?php require_once __DIR__ . "/config/env.php"; ?>
+  <script src="https://maps.googleapis.com/maps/api/js?key=<?= htmlspecialchars((string) env("GOOGLE_MAPS_KEY", ""), ENT_QUOTES) ?>"></script>
   <script src="js/google-map.js"></script>
   <script src="js/main.js"></script>
 
