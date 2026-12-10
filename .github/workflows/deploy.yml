@@ -63,11 +63,29 @@ jobs:
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_HOST: ${{ secrets.SSH_HOST || '147.93.93.96' }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
+          SSH_HOST_FINGERPRINT: SHA256:0bzxj/BB5NKAeoUOjKUJ80K/rFNuFKPFrCC24xIyZ3I
         run: |
+          if [ -z "$SSH_PRIVATE_KEY" ]; then
+            echo "::error::Add the SSH_PRIVATE_KEY secret to the production environment first." >&2
+            exit 1
+          fi
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          if [ -n "$SSH_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            # No secret: fetch the host key and accept it only if it matches the
+            # ED25519 fingerprint hPanel shows under SSH access.
+            ssh-keyscan -t ed25519 -p "$SSH_PORT" "$SSH_HOST" 2>/dev/null > ~/.ssh/known_hosts
+            got="$(ssh-keygen -lf ~/.ssh/known_hosts | awk '{print $2}')"
+            if [ "$got" != "$SSH_HOST_FINGERPRINT" ]; then
+              echo "::error::Host key fingerprint $got does not match $SSH_HOST_FINGERPRINT" >&2
+              exit 1
+            fi
+          fi
 
       - name: Upload and activate release
         if: ${{ !inputs.rollback }}

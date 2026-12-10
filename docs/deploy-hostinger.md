@@ -89,8 +89,8 @@ over SSH and `bin/deploy-remote.sh` switches `~/apps/hotels/current` to it (layo
 `storage` and `uploads` are described at the top of that script). Setup, once:
 
 1. Repository *Settings → Environments → production*, add the secrets `SSH_PRIVATE_KEY` (a key
-   whose public half is in hPanel → SSH access) and `SSH_KNOWN_HOSTS`
-   (`ssh-keyscan -p <port> <host>`). Host, port and user default to the hPanel values in the
+   whose public half is in hPanel → SSH access) and optionally
+   `SSH_KNOWN_HOSTS`; without it the workflow pins the ED25519 fingerprint shown in hPanel. Host, port and user default to the hPanel values in the
    workflow; set `SSH_HOST`, `SSH_PORT` or `SSH_USER` to override them.
 2. Run the workflow once by hand (*Actions → Deploy to Hostinger → Run workflow*). The first run
    copies `.env` and photos from a hand-uploaded `public_html/hotels`, moves that folder aside
