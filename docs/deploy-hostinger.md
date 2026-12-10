@@ -82,9 +82,27 @@ no-shows once a day. Use the path shown in *File Manager* for your account.
 - Add the site to Google Search Console and submit the sitemap.
 - Every public page has a canonical address and an Arabic/English alternate (`?lang=ar`, `?lang=en`).
 
-## Updating
+## Updating automatically from GitHub
 
-1. Pull the new code (*Git → Deploy*, or upload the changed files).
+`.github/workflows/deploy.yml` ships every push to `main` once CI is green: it uploads a release
+over SSH and `bin/deploy-remote.sh` switches `~/apps/hotels/current` to it (layout, shared `.env`,
+`storage` and `uploads` are described at the top of that script). Setup, once:
+
+1. Repository *Settings → Environments → production*, add the secrets `SSH_HOST`, `SSH_PORT`,
+   `SSH_USER`, `SSH_PRIVATE_KEY` (a key whose public half is in hPanel → SSH access) and
+   `SSH_KNOWN_HOSTS` (`ssh-keyscan -p <port> <host>`).
+2. Run the workflow once by hand (*Actions → Deploy to Hostinger → Run workflow*). The first run
+   copies `.env` and photos from a hand-uploaded `public_html/hotels`, moves that folder aside
+   (kept in `~/apps/hotels/manual-upload-*`) and replaces it with a link to `current`.
+3. Change the cron command to `/bin/bash /home/<user>/apps/hotels/current/bin/cron.sh`.
+
+A release with a new migration stops before going live. Run the workflow by hand with
+`run_migrations` ticked: it backs up the database to `~/apps/hotels/backups`, migrates, then
+switches. `rollback` points the site back at the previous release.
+
+## Updating by hand
+
+1. Upload the changed files.
 2. If the release adds a migration (see `CHANGELOG.md`), put `INSTALL_KEY` back in `.env`, open
    `/install?key=…`, press *Apply updates*, then remove the key again. Existing data is kept.
 
