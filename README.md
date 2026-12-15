@@ -4,6 +4,27 @@ A hotel booking platform for many hotels at once: guests search and book rooms, 
 The public site keeps the *Vacation Rental* template identity by Colorlib (credit in the footer), recoloured to a Red Sea teal and gold palette.
 Built in **native PHP (8.1+) with no framework** as a **modular monolith** with clean module boundaries, a tested booking engine that cannot double-book, and a design that scales from one XAMPP machine to a load-balanced cluster.
 
+<p align="center">
+  <a href="https://hotels.mohamedabdoo.com"><b>🌐 Live demo: hotels.mohamedabdoo.com</b></a>
+</p>
+
+![Nuzul home page, live](docs/screenshots/live-home.jpg)
+
+## Live demo
+
+**https://hotels.mohamedabdoo.com** runs this repository's `main` branch.
+
+<img src="docs/screenshots/live-demo-login.jpg" alt="One-click demo sign-in" width="360" align="right">
+
+- Open **Log in** and pick a role. You are in with one click, no account needed:
+  **Guest**, **Hotel owner**, **Hotel manager**, **Reception** or **Platform admin**.
+- Everything works: search, book, pay with the sandbox gateway, review, run a hotel's back office or approve hotels as the platform.
+- A demo sign-in lasts 12 hours, and all demo data is restored every night at 03:00 (Riyadh time), so feel free to change anything.
+- Every push to `main` runs the test suite on PHP 8.1 to 8.3 and, when it passes, deploys over SSH with a health check and automatic rollback ([deploy workflow](.github/workflows/deploy.yml)).
+- 27 hotels in 9 destinations, with bookings and reviews. Hotel names, guests and reviews are fictional; photos are from Unsplash.
+
+<br clear="right">
+
 ![Hotel page](docs/screenshots/hotel.png)
 
 ## Highlights
