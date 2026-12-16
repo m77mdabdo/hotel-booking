@@ -188,9 +188,14 @@ final class Connection
             $this->config['database'],
         );
 
-        return self::configure(new PDO($dsn, $this->config['username'], $this->config['password'], [
+        $pdo = self::configure(new PDO($dsn, $this->config['username'], $this->config['password'], [
             PDO::ATTR_TIMEOUT => 5,
         ]));
+        // Match the tables' collation. Without it, MariaDB 11 hosts default the connection to
+        // utf8mb4_general_ci and some string comparisons fail with "Illegal mix of collations".
+        $pdo->exec('SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci');
+
+        return $pdo;
     }
 
     private static function configure(PDO $pdo): PDO
