@@ -65,12 +65,15 @@ final class InvoiceService
     /** @return array{total: int, vat: int, count: int} */
     public function totals(int $hotelId, string $month): array
     {
+        // A date range, not DATE_FORMAT(...) = ?: comparing the two strings fails on servers whose
+        // default collation differs from the connection's ("Illegal mix of collations").
+        $start = new \DateTimeImmutable($month . '-01 00:00:00');
         $row = $this->db->selectOne(
             "SELECT COUNT(*) AS n,
                     COALESCE(SUM(CASE WHEN type = 'invoice' THEN total ELSE -total END), 0) AS total,
                     COALESCE(SUM(CASE WHEN type = 'invoice' THEN vat ELSE -vat END), 0) AS vat
-             FROM invoices WHERE hotel_id = ? AND DATE_FORMAT(issued_at, '%Y-%m') = ?",
-            [$hotelId, $month],
+             FROM invoices WHERE hotel_id = ? AND issued_at >= ? AND issued_at < ?",
+            [$hotelId, $start->format('Y-m-d H:i:s'), $start->modify('+1 month')->format('Y-m-d H:i:s')],
         ) ?? [];
 
         return ['total' => (int) ($row['total'] ?? 0), 'vat' => (int) ($row['vat'] ?? 0), 'count' => (int) ($row['n'] ?? 0)];

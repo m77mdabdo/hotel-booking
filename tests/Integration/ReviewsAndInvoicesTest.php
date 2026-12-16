@@ -127,6 +127,26 @@ final class ReviewsAndInvoicesTest extends AppTestCase
         }
     }
 
+    public function testMonthTotalsCountOnlyThatMonthAndNetCreditNotes(): void
+    {
+        $invoices = $this->app->container()->get(InvoiceService::class);
+        $first = $this->factory->reserve($this->factory->user(), $this->factory->roomType($this->hotel), '2026-03-20', '2026-03-22');
+        $second = $this->factory->reserve($this->factory->user(), $this->factory->roomType($this->hotel), '2026-03-24', '2026-03-26');
+        $invoices->issueFor($first->id);
+        $invoices->issueFor($second->id);
+        $invoices->creditFor($second->id);
+
+        $issued = (string) $this->db()->scalar('SELECT issued_at FROM invoices WHERE booking_id = ? LIMIT 1', [$first->id]);
+        $month = substr($issued, 0, 7);
+        $totals = $invoices->totals($this->hotel->id, $month);
+
+        self::assertSame(3, $totals['count'], 'two invoices and one credit note');
+        self::assertSame((int) $this->db()->scalar("SELECT total FROM invoices WHERE booking_id = ? AND type = 'invoice'", [$first->id]), $totals['total'], 'the credit note cancels the second invoice');
+
+        $next = (new \DateTimeImmutable($month . '-01'))->modify('+1 month')->format('Y-m');
+        self::assertSame(0, $invoices->totals($this->hotel->id, $next)['count'], 'nothing leaks into the next month');
+    }
+
     private function checkOut(Booking $booking): Booking
     {
         $service = $this->app->container()->get(BookingService::class);
