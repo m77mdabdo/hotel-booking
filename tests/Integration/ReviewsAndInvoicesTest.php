@@ -110,6 +110,23 @@ final class ReviewsAndInvoicesTest extends AppTestCase
         self::assertSame(200, $this->get("/bookings/{$done->reference}/review")->status());
     }
 
+    public function testHotelStaffSeeTheInvoiceListWithInvoicesAndCreditNotes(): void
+    {
+        $done = $this->checkOut($this->factory->reserve($this->factory->user(), $this->factory->roomType($this->hotel), '2026-03-10', '2026-03-12'));
+        $this->app->container()->get(InvoiceService::class)->creditFor($done->id);
+
+        $this->actingAs((string) $this->db()->scalar('SELECT email FROM users WHERE id = ?', [$this->hotel->ownerId]));
+        foreach (['en', 'ar'] as $lang) {
+            $page = $this->get("/manage/hotels/{$this->hotel->id}/invoices?lang={$lang}");
+            self::assertSame(200, $page->status(), $lang);
+            self::assertStringContainsString('INV-' . $this->hotel->id . '-', $page->body());
+            self::assertStringContainsString('CN-' . $this->hotel->id . '-', $page->body());
+
+            $invoiceId = (int) $this->app->container()->get(InvoiceService::class)->forBooking($done->id)[0]['id'];
+            self::assertSame(200, $this->get("/manage/hotels/{$this->hotel->id}/invoices/{$invoiceId}?lang={$lang}")->status(), $lang . ' invoice page');
+        }
+    }
+
     private function checkOut(Booking $booking): Booking
     {
         $service = $this->app->container()->get(BookingService::class);
