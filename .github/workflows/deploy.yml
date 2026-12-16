@@ -19,6 +19,10 @@ on:
         description: Skip the build and point the site back at the previous release
         type: boolean
         default: false
+      show_errors:
+        description: Only print the last errors from the server's application log
+        type: boolean
+        default: false
 
 concurrency:
   group: deploy-production
@@ -43,7 +47,7 @@ jobs:
           ref: ${{ env.RELEASE }}
 
       - name: Package release
-        if: ${{ !inputs.rollback }}
+        if: ${{ !inputs.rollback && !inputs.show_errors }}
         run: |
           tar -czf "$RUNNER_TEMP/release.tgz" \
             --exclude=./.git --exclude=./.github --exclude=./tests --exclude=./docs \
@@ -88,7 +92,7 @@ jobs:
           fi
 
       - name: Upload and activate release
-        if: ${{ !inputs.rollback }}
+        if: ${{ !inputs.rollback && !inputs.show_errors }}
         env:
           SSH_HOST: ${{ secrets.SSH_HOST || '147.93.93.96' }}
           SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
@@ -114,6 +118,18 @@ jobs:
         run: |
           ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o StrictHostKeyChecking=yes -o BatchMode=yes \
             "$SSH_USER@$SSH_HOST" 'bash -s' < bin/rollback-remote.sh
+
+      - name: Show the last application errors
+        if: ${{ inputs.show_errors }}
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST || '147.93.93.96' }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '65002' }}
+          SSH_USER: ${{ secrets.SSH_USER || 'u109745148' }}
+        run: |
+          # Message, file and line only: the context of a log entry can hold personal data.
+          ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o StrictHostKeyChecking=yes -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+            'cat ~/apps/hotels/shared/storage/logs/app-*.log 2>/dev/null | grep "\"level\":\"error\"" | tail -n 8 |
+             php -r "while (\$l = fgets(STDIN)) { \$e = json_decode(\$l, true); echo \$e[\"time\"], \" \", \$e[\"message\"], \" @ \", \$e[\"context\"][\"file\"] ?? \"\", \":\", \$e[\"context\"][\"line\"] ?? \"\", PHP_EOL; }"'
 
       - name: Remove SSH key
         if: always()
